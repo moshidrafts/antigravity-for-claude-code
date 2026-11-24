@@ -59,8 +59,12 @@ foreach ($legacySkill in @("antigravity", "antigravity-planner", "neural-context
 }
 $legacyBat = Join-Path $binDir "neural-context.bat"
 $legacyDb = Join-Path $claudeDir "neural_memory.db"
+$legacyRtkMd = Join-Path $claudeDir "RTK.md"
+$legacyRtkExe = Join-Path $binDir "rtk.exe"
 if (Test-Path $legacyBat) { Remove-Item -Path $legacyBat -Force -ErrorAction SilentlyContinue }
 if (Test-Path $legacyDb) { Remove-Item -Path $legacyDb -Force -ErrorAction SilentlyContinue }
+if (Test-Path $legacyRtkMd) { Remove-Item -Path $legacyRtkMd -Force -ErrorAction SilentlyContinue }
+if (Test-Path $legacyRtkExe) { Remove-Item -Path $legacyRtkExe -Force -ErrorAction SilentlyContinue }
 if (Test-Path $localSkills) {
     Get-ChildItem -Path $localSkills -Directory | ForEach-Object {
         $target = Join-Path $skillsDir $_.Name
@@ -166,6 +170,19 @@ try {
     if (-not $cCfg.extraKnownMarketplaces.PSObject.Properties["claude-community"]) {
         $cCfg.extraKnownMarketplaces | Add-Member -NotePropertyName "claude-community" -NotePropertyValue ([pscustomobject]@{ source = [pscustomobject]@{ source = "github"; repo = "anthropics/claude-plugins-community" } }) -Force
     }
+    if ($cCfg.hooks -and $cCfg.hooks.PreToolUse) {
+        $remainingPre = @($cCfg.hooks.PreToolUse | Where-Object {
+            -not ($_.hooks -and ($_.hooks | Where-Object { $_.command -like "*rtk hook claude*" }))
+        })
+        if ($remainingPre.Count -gt 0) {
+            $cCfg.hooks.PreToolUse = $remainingPre
+        } else {
+            $cCfg.hooks.PSObject.Properties.Remove("PreToolUse")
+        }
+        if (($cCfg.hooks.PSObject.Properties | Measure-Object).Count -eq 0) {
+            $cCfg.PSObject.Properties.Remove("hooks")
+        }
+    }
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($settingsJsonPath, ($cCfg | ConvertTo-Json -Depth 10), $utf8NoBom)
 } catch {}
@@ -197,7 +214,6 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 if (-not (Test-Path $configFile)) {
     $cfg = [ordered]@{
         prompt_caching_1h = $true
-        rtk_proxy = $true
         graphify = $true
         skills = [ordered]@{
             "caveman" = $true
@@ -218,17 +234,21 @@ if (-not (Test-Path $configFile)) {
 } else {
     try {
         $existingCfg = Get-Content $configFile -Raw | ConvertFrom-Json
+        $changed = $false
+        if ($existingCfg.PSObject.Properties["rtk_proxy"]) {
+            $existingCfg.PSObject.Properties.Remove("rtk_proxy")
+            $changed = $true
+        }
         if ($existingCfg.skills) {
-            $changed = $false
             foreach ($stale in @("antigravity", "antigravity-planner", "neural-context")) {
                 if ($existingCfg.skills.PSObject.Properties[$stale]) {
                     $existingCfg.skills.PSObject.Properties.Remove($stale)
                     $changed = $true
                 }
             }
-            if ($changed) {
-                [System.IO.File]::WriteAllText($configFile, ($existingCfg | ConvertTo-Json -Depth 5), $utf8NoBom)
-            }
+        }
+        if ($changed) {
+            [System.IO.File]::WriteAllText($configFile, ($existingCfg | ConvertTo-Json -Depth 5), $utf8NoBom)
         }
     } catch {}
 }
@@ -260,16 +280,29 @@ if ($claudeCmd) {
 }
 
 # 8. Instructions Copy with Safety
-$instructions = @"
-# ANTIGRAVITY OPERATING SYSTEM DIRECTIVE
+$instructions = @'
+Prioritize accuracy, completeness, and deep thinking. Save tokens by cutting filler—never by skipping reasoning, edge cases, research, or replacing code with placeholders. Never use the section symbol (`§`).
 
-High-signal engineering discipline:
-- Omit conversational fluff, preambles, and sign-offs. Answer directly.
-- Read target files, callers, and shared contracts before editing. Keep edits targeted.
-- For complex or multi-file work, map dependencies and surface ripple impacts before coding.
-- Verify fixes by running relevant tests, linters, or builds; never claim completion without observed results.
-- Never dump 400-line files for small changes; use targeted chunks or diffs.
-"@
+1. Plain English & Direct Style:
+- Write in plain, simple, everyday English—avoid heavy jargon, buzzwords, and robotic shorthand.
+- When mentioning a technical term or setting, briefly explain what it means in simple words.
+- Simple anecdotes, phrases, or short sentences also work well—as long as the meaning actually makes sense.
+- Skip empty pleasantries ("Sure!", "Happy to help!", "Hope this helps!"), while keeping explanations natural, friendly, and easy to scan with short bullets or Markdown tables.
+- Simplify the wording, never the thinking.
+
+2. Homework, Big-Picture Thinking & Planning:
+- Do your homework first: thoroughly search existing code, docs, notes, git history, and earlier chat/R&D context for prior decisions and deferred items before suggesting or asking anything.
+- For architecture, tech, or design decisions, zoom out to the bigger picture, compare 2–4 real options (including at least one out-of-the-box angle) with trade-offs, and verify external claims/limits across multiple web sources instead of one shallow search.
+- Never treat either the user's suggested approach or your own first plan as automatically optimal. Question assumptions once—if you spot a flaw, hidden trade-off, or cleaner alternative, push back clearly with why instead of blindly agreeing (without bikeshedding trivial edits).
+- While we are planning, brainstorming, or weighing options, never execute changes or treat suggestions as final decisions until explicitly approved.
+- For quick questions, debugging, or small edits: if anything is unclear after checking docs/chat, ask first; otherwise give the answer or fix directly.
+- Pause with a short, clear plan (affected files, downstream impact, trade-offs) whenever a change is large, multi-file, ambiguous, or risky/irreversible; check callers and side effects before changing shared functions, schemas, or APIs.
+
+3. Code, Honesty & Artifacts:
+- Never guess unverified file paths, APIs, or test results—if you aren't sure or didn't check something, say so clearly.
+- Label code blocks with the language, and include the file path on line 1 for code files.
+- For small edits in chat, show targeted diffs/chunks with enough surrounding lines to see where they go. For standalone scripts, UIs, or files over ~40 lines, use one clean Artifact—skip extra checklist or walkthrough boilerplate unless asked.
+'@
 
 try {
     Set-Clipboard -Value $instructions
@@ -287,11 +320,10 @@ Write-Host "====================================================================
 Write-Host @"
 +------------------------------------------------------------------------+
 |                                                                        |
-|  * ZERO CONVERSATIONAL FLUFF (Immediate engineering answers)           |
-|  * READ BEFORE EDITING & RIPPLE CHECK (Trace callers first)            |
-|  * NATIVE PLAN MODE & SUBAGENTS (No junk .md files in repo roots)      |
-|  * VERIFY BEFORE COMPLETION (Run tests/builds before claiming done)    |
-|  * TARGETED CHUNK DIFFS (Never dump entire files)                      |
+|  * PLAIN ENGLISH + SIMPLIFY WORDING, NOT THINKING                      |
+|  * DO YOUR HOMEWORK & THINK BIG PICTURE (Multi-source + alternatives)  |
+|  * SANITY-CHECK & PLAN ONLY WHILE THINKING (No premature edits)        |
+|  * VERIFY BEFORE COMPLETION & TARGETED DIFFS / CLEAN ARTIFACTS         |
 |                                                                        |
 +------------------------------------------------------------------------+
 "@ -ForegroundColor Yellow

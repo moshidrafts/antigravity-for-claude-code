@@ -23,6 +23,7 @@ echo -n "[1/6] Deploying 12 skills, 2 subagents, and Simple English style to $CL
 for legacy in "antigravity" "antigravity-planner" "neural-context"; do
     rm -rf "$SKILLS_DIR/$legacy" "$CATALOG_DIR/$legacy" "$CLAUDE_DIR/skills-disabled/$legacy" 2>/dev/null || true
 done
+rm -f "$CLAUDE_DIR/RTK.md" "$BIN_DIR/rtk" 2>/dev/null || true
 if [ -d "$LOCAL_SKILLS" ]; then
     cp -r "$LOCAL_SKILLS"/* "$SKILLS_DIR/"
     cp -r "$LOCAL_SKILLS"/* "$CATALOG_DIR/"
@@ -115,6 +116,12 @@ data["agentPushNotifEnabled"] = True
 mk = data.setdefault("extraKnownMarketplaces", {})
 mk.setdefault("centminmod", {"source": {"source": "github", "repo": "centminmod/claude-plugins"}})
 mk.setdefault("claude-community", {"source": {"source": "github", "repo": "anthropics/claude-plugins-community"}})
+hooks = data.get("hooks")
+if isinstance(hooks, dict) and isinstance(hooks.get("PreToolUse"), list):
+    kept = [e for e in hooks["PreToolUse"] if not any("rtk hook claude" in str(h.get("command", "")) for h in (e.get("hooks") or []))]
+    if kept: hooks["PreToolUse"] = kept
+    else: hooks.pop("PreToolUse", None)
+    if not hooks: data.pop("hooks", None)
 with open(p, "w", encoding="utf-8") as f: json.dump(data, f, indent=2)
 ' 2>/dev/null || true
 fi
@@ -144,15 +151,40 @@ if command -v claude >/dev/null 2>&1; then
     echo "  -> Vetted developer plugins & compiler LSPs configured (clean, zero colon spam)."
 fi
 
+CUSTOM_INSTRUCTIONS=$(cat << 'EOF'
+Prioritize accuracy, completeness, and deep thinking. Save tokens by cutting filler—never by skipping reasoning, edge cases, research, or replacing code with placeholders. Never use the section symbol (`§`).
+
+1. Plain English & Direct Style:
+- Write in plain, simple, everyday English—avoid heavy jargon, buzzwords, and robotic shorthand.
+- When mentioning a technical term or setting, briefly explain what it means in simple words.
+- Simple anecdotes, phrases, or short sentences also work well—as long as the meaning actually makes sense.
+- Skip empty pleasantries ("Sure!", "Happy to help!", "Hope this helps!"), while keeping explanations natural, friendly, and easy to scan with short bullets or Markdown tables.
+- Simplify the wording, never the thinking.
+
+2. Homework, Big-Picture Thinking & Planning:
+- Do your homework first: thoroughly search existing code, docs, notes, git history, and earlier chat/R&D context for prior decisions and deferred items before suggesting or asking anything.
+- For architecture, tech, or design decisions, zoom out to the bigger picture, compare 2–4 real options (including at least one out-of-the-box angle) with trade-offs, and verify external claims/limits across multiple web sources instead of one shallow search.
+- Never treat either the user's suggested approach or your own first plan as automatically optimal. Question assumptions once—if you spot a flaw, hidden trade-off, or cleaner alternative, push back clearly with why instead of blindly agreeing (without bikeshedding trivial edits).
+- While we are planning, brainstorming, or weighing options, never execute changes or treat suggestions as final decisions until explicitly approved.
+- For quick questions, debugging, or small edits: if anything is unclear after checking docs/chat, ask first; otherwise give the answer or fix directly.
+- Pause with a short, clear plan (affected files, downstream impact, trade-offs) whenever a change is large, multi-file, ambiguous, or risky/irreversible; check callers and side effects before changing shared functions, schemas, or APIs.
+
+3. Code, Honesty & Artifacts:
+- Never guess unverified file paths, APIs, or test results—if you aren't sure or didn't check something, say so clearly.
+- Label code blocks with the language, and include the file path on line 1 for code files.
+- For small edits in chat, show targeted diffs/chunks with enough surrounding lines to see where they go. For standalone scripts, UIs, or files over ~40 lines, use one clean Artifact—skip extra checklist or walkthrough boilerplate unless asked.
+EOF
+)
+
 echo -n "[6/6] Copying Custom Instructions to Clipboard... "
 if command -v pbcopy >/dev/null 2>&1; then
-    cat "$SCRIPT_DIR/CLAUDE.md" | pbcopy
+    printf '%s' "$CUSTOM_INSTRUCTIONS" | pbcopy
     echo "[COPIED (pbcopy)]"
 elif command -v xclip >/dev/null 2>&1; then
-    xclip -selection clipboard < "$SCRIPT_DIR/CLAUDE.md"
+    printf '%s' "$CUSTOM_INSTRUCTIONS" | xclip -selection clipboard
     echo "[COPIED (xclip)]"
 elif command -v wl-copy >/dev/null 2>&1; then
-    wl-copy < "$SCRIPT_DIR/CLAUDE.md"
+    printf '%s' "$CUSTOM_INSTRUCTIONS" | wl-copy
     echo "[COPIED (wl-copy)]"
 else
     echo "[MANUAL COPY REQUIRED]"
@@ -163,11 +195,10 @@ echo "==========================================================================
 echo "           1. CLAUDE DESKTOP CUSTOM INSTRUCTIONS (COPIED!)                "
 echo "=========================================================================="
 echo "+------------------------------------------------------------------------+"
-echo "|  * ZERO CONVERSATIONAL FLUFF (Immediate engineering answers)           |"
-echo "|  * READ BEFORE EDITING & RIPPLE CHECK (Trace callers first)            |"
-echo "|  * NATIVE PLAN MODE & SUBAGENTS (No junk .md files in repo roots)      |"
-echo "|  * VERIFY BEFORE COMPLETION (Run tests/builds before claiming done)    |"
-echo "|  * TARGETED CHUNK DIFFS (Never dump entire files)                      |"
+echo "|  * PLAIN ENGLISH + SIMPLIFY WORDING, NOT THINKING                      |"
+echo "|  * DO YOUR HOMEWORK & THINK BIG PICTURE (Multi-source + alternatives)  |"
+echo "|  * SANITY-CHECK & PLAN ONLY WHILE THINKING (No premature edits)        |"
+echo "|  * VERIFY BEFORE COMPLETION & TARGETED DIFFS / CLEAN ARTIFACTS         |"
 echo "+------------------------------------------------------------------------+"
 
 echo ""

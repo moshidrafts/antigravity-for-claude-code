@@ -108,12 +108,7 @@ TOKEN OPTIMIZATIONS & COMPANIONS:
    - Caches system prompts and repo context in server RAM for 1 hour.
    - Saves up to 90% on input tokens during back-and-forth debugging sessions.
 
-2. RTK (Rust Token Killer)
-   - High-speed Rust proxy that strips boilerplate, noisy logs, and progress bars
-     from git, test, and package manager commands before reaching Claude.
-   - Reduces bash output tokens by 60% to 90%.
-
-3. Graphify AST Codebase Graph
+2. Graphify AST Codebase Graph
    - Pre-maps your codebase AST relationships so Claude navigates symbols
      directly instead of grepping files.
 
@@ -124,17 +119,17 @@ NATIVE SUBAGENTS (~/.claude/agents/):
 
 BUNDLED SKILLS:
 --------------------------------------------------------------------------
-4. caveman: JuliusBrussee ultra-compressed token communication (cuts 60-75% output tokens).
-5. session-metrics: Real-time session token cost timeline, cache efficiency & waste analysis.
-6. session-report: Official Anthropic interactive HTML session dashboard.
-7. frontend-design: Anthropic boutique visual design standards (anti-AI slop).
-8. test-driven-development: obra/superpowers: Scoped Red-Green TDD when test-first requested.
-9. systematic-debugging: 4-phase root cause analysis before making fixes.
-10. verification-before-completion: Requires automated test proof before claims.
-11. web-artifacts-builder: React 18 + Tailwind + shadcn/ui multi-component apps.
-12. xlsx: Excel spreadsheet creation, formulas, and data cleaning.
-13. pdf: PDF table extraction, page merging, and OCR.
-14. docx: Word document formatting, styling, and templates.
+3. caveman: JuliusBrussee ultra-compressed token communication (cuts 60-75% output tokens).
+4. session-metrics: Real-time session token cost timeline, cache efficiency & waste analysis.
+5. session-report: Official Anthropic interactive HTML session dashboard.
+6. frontend-design: Anthropic boutique visual design standards (anti-AI slop).
+7. test-driven-development: obra/superpowers: Scoped Red-Green TDD when test-first requested.
+8. systematic-debugging: 4-phase root cause analysis before making fixes.
+9. verification-before-completion: Requires automated test proof before claims.
+10. web-artifacts-builder: React 18 + Tailwind + shadcn/ui multi-component apps.
+11. xlsx: Excel spreadsheet creation, formulas, and data cleaning.
+12. pdf: PDF table extraction, page merging, and OCR.
+13. docx: Word document formatting, styling, and templates.
 ==========================================================================
 EOF
     read -r -p "Press Enter to return..." dummy || return 0
@@ -160,12 +155,6 @@ run_diagnostics() {
         echo -e "  \033[32m[+]\033[0m 1-Hour Prompt Caching: ACTIVE (settings.json promptCacheTtl=1h / env)"
     else
         echo -e "  \033[90m[!]\033[0m 1-Hour Prompt Caching: INACTIVE"
-    fi
-
-    if command -v rtk >/dev/null 2>&1; then
-        echo -e "  \033[32m[+]\033[0m RTK Binary:            Installed ($(rtk --version 2>&1))"
-    else
-        echo -e "  \033[33m[!]\033[0m RTK Binary:            Not installed"
     fi
 
     if command -v graphify >/dev/null 2>&1; then
@@ -221,7 +210,7 @@ while true; do
     echo "=========================================================================="
     echo "                 ANTIGRAVITY CONFIGURATION & SETTINGS                     "
     echo "=========================================================================="
-    echo "  Toggle token optimizations, CLI proxies, and active skills anytime.     "
+    echo "  Toggle token optimizations, AST tools, and active skills anytime.      "
     echo ""
 
     if [ "$ENABLE_PROMPT_CACHING_1H" = "1" ]; then
@@ -231,19 +220,12 @@ while true; do
     fi
     echo -e "      \033[90m|-- Caches prompts & workspace in RAM for 1h (cuts 90% prompt cost)\033[0m"
 
-    if command -v rtk >/dev/null 2>&1; then
-        echo -e "  [2] RTK (Rust Token Killer)          \033[32m[ INSTALLED ]\033[0m"
-    else
-        echo -e "  [2] RTK (Rust Token Killer)          \033[33m[ NOT INSTALLED ]\033[0m"
-    fi
-    echo -e "      \033[90m|-- Strips CLI boilerplate/progress bars from git/npm/tests (60-90% savings)\033[0m"
-
-    echo -e "  [3] Graphify AST Codebase Graph     \033[90m[ OPTIONAL ]\033[0m"
+    echo -e "  [2] Graphify AST Codebase Graph     \033[90m[ OPTIONAL ]\033[0m"
     echo -e "      \033[90m|-- Pre-maps codebase symbol relationships so Claude doesn't burn tokens grepping\033[0m"
 
     echo " ------------------------------------------------------------------------"
     echo " BUNDLED SKILLS:"
-    idx=4
+    idx=3
     for s in "${ALL_SKILLS[@]}"; do
         if [ -d "$SKILLS_DIR/$s" ]; then
             printf "  [%2d] %-30s \033[32m[ ENABLED  ]\033[0m\n" "$idx" "$s"
@@ -264,14 +246,13 @@ while true; do
     echo "  [U] Run Uninstaller"
     echo "  [0] Exit"
     echo "=========================================================================="
-    if ! read -r -p "Select option (0-14, ?, T, C, U): " opt; then
+    if ! read -r -p "Select option (0-13, ?, T, C, U): " opt; then
         exit 0
     fi
 
     case "$opt" in
         1) toggle_caching ;;
-        2) bash "$SCRIPT_DIR/scripts/install-rtk.sh" 2>/dev/null || true ;;
-        3)
+        2)
             if command -v graphify >/dev/null 2>&1; then
                 toggle_skill "graphify"
             else
@@ -282,21 +263,45 @@ while true; do
                 fi
             fi
             ;;
-        4) toggle_skill "caveman" ;;
-        5) toggle_skill "session-metrics" ;;
-        6) toggle_skill "session-report" ;;
-        7) toggle_skill "frontend-design" ;;
-        8) toggle_skill "test-driven-development" ;;
-        9) toggle_skill "systematic-debugging" ;;
-        10) toggle_skill "verification-before-completion" ;;
-        11) toggle_skill "web-artifacts-builder" ;;
-        12) toggle_skill "xlsx" ;;
-        13) toggle_skill "pdf" ;;
-        14) toggle_skill "docx" ;;
+        3) toggle_skill "caveman" ;;
+        4) toggle_skill "session-metrics" ;;
+        5) toggle_skill "session-report" ;;
+        6) toggle_skill "frontend-design" ;;
+        7) toggle_skill "test-driven-development" ;;
+        8) toggle_skill "systematic-debugging" ;;
+        9) toggle_skill "verification-before-completion" ;;
+        10) toggle_skill "web-artifacts-builder" ;;
+        11) toggle_skill "xlsx" ;;
+        12) toggle_skill "pdf" ;;
+        13) toggle_skill "docx" ;;
         \?) show_guide ;;
         t|T) run_diagnostics ;;
         c|C)
-            cat "$SCRIPT_DIR/CLAUDE.md" | pbcopy 2>/dev/null || xclip -selection clipboard < "$SCRIPT_DIR/CLAUDE.md" 2>/dev/null || wl-copy < "$SCRIPT_DIR/CLAUDE.md" 2>/dev/null || true
+            CUSTOM_INSTRUCTIONS=$(cat << 'EOF'
+Prioritize accuracy, completeness, and deep thinking. Save tokens by cutting filler—never by skipping reasoning, edge cases, research, or replacing code with placeholders. Never use the section symbol (`§`).
+
+1. Plain English & Direct Style:
+- Write in plain, simple, everyday English—avoid heavy jargon, buzzwords, and robotic shorthand.
+- When mentioning a technical term or setting, briefly explain what it means in simple words.
+- Simple anecdotes, phrases, or short sentences also work well—as long as the meaning actually makes sense.
+- Skip empty pleasantries ("Sure!", "Happy to help!", "Hope this helps!"), while keeping explanations natural, friendly, and easy to scan with short bullets or Markdown tables.
+- Simplify the wording, never the thinking.
+
+2. Homework, Big-Picture Thinking & Planning:
+- Do your homework first: thoroughly search existing code, docs, notes, git history, and earlier chat/R&D context for prior decisions and deferred items before suggesting or asking anything.
+- For architecture, tech, or design decisions, zoom out to the bigger picture, compare 2–4 real options (including at least one out-of-the-box angle) with trade-offs, and verify external claims/limits across multiple web sources instead of one shallow search.
+- Never treat either the user's suggested approach or your own first plan as automatically optimal. Question assumptions once—if you spot a flaw, hidden trade-off, or cleaner alternative, push back clearly with why instead of blindly agreeing (without bikeshedding trivial edits).
+- While we are planning, brainstorming, or weighing options, never execute changes or treat suggestions as final decisions until explicitly approved.
+- For quick questions, debugging, or small edits: if anything is unclear after checking docs/chat, ask first; otherwise give the answer or fix directly.
+- Pause with a short, clear plan (affected files, downstream impact, trade-offs) whenever a change is large, multi-file, ambiguous, or risky/irreversible; check callers and side effects before changing shared functions, schemas, or APIs.
+
+3. Code, Honesty & Artifacts:
+- Never guess unverified file paths, APIs, or test results—if you aren't sure or didn't check something, say so clearly.
+- Label code blocks with the language, and include the file path on line 1 for code files.
+- For small edits in chat, show targeted diffs/chunks with enough surrounding lines to see where they go. For standalone scripts, UIs, or files over ~40 lines, use one clean Artifact—skip extra checklist or walkthrough boilerplate unless asked.
+EOF
+)
+            printf '%s' "$CUSTOM_INSTRUCTIONS" | pbcopy 2>/dev/null || printf '%s' "$CUSTOM_INSTRUCTIONS" | xclip -selection clipboard 2>/dev/null || printf '%s' "$CUSTOM_INSTRUCTIONS" | wl-copy 2>/dev/null || true
             echo "Copied to clipboard!"
             sleep 1
             ;;

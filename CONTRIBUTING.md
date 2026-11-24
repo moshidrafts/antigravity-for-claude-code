@@ -4,7 +4,7 @@ Thank you for your interest in improving the **Antigravity Protocol for Claude**
 
 ## Core Principles
 1. **Zero Fluff:** Every skill, subagent, and directive must stay lean and high-signal without fighting native Claude Code workflows.
-2. **Token Efficiency:** Respect context windows with RTK bash filtering, prompt caching (`promptCacheTtl: 1h`), and isolated subagents.
+2. **Token Efficiency:** Respect context windows with prompt caching (`promptCacheTtl: 1h`), Graphify AST graphs, and isolated subagents.
 3. **Native Planning & Verification:** Leverage Claude Code's native `/plan` (`Shift+Tab`), `agents/` subagents (`architect`, `verifier`), and automated test verification instead of writing temporary `.md` files to repo roots.
 
 ---

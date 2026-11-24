@@ -73,6 +73,9 @@ function Load-Config {
     if (Test-Path $configFile) {
         try {
             $loaded = Get-Content $configFile -Raw | ConvertFrom-Json
+            if ($loaded.PSObject.Properties["rtk_proxy"]) {
+                $loaded.PSObject.Properties.Remove("rtk_proxy")
+            }
             if ($loaded.skills) {
                 foreach ($stale in @("antigravity", "antigravity-planner", "neural-context")) {
                     if ($loaded.skills.PSObject.Properties[$stale]) {
@@ -85,7 +88,6 @@ function Load-Config {
     }
     $cfg = [ordered]@{
         prompt_caching_1h = $true
-        rtk_proxy = $true
         graphify = $true
         skills = [ordered]@{}
     }
@@ -217,75 +219,6 @@ function Toggle-Caching($cfg) {
     Save-Config $cfg
 }
 
-function Toggle-RTK($cfg) {
-    $rtkCmd = Get-Command rtk -ErrorAction SilentlyContinue
-    $rtkLocal = Join-Path $binDir "rtk.exe"
-
-    if ((-not $rtkCmd) -and (-not (Test-Path $rtkLocal))) {
-        Write-Host "`nRTK is not installed yet. Would you like to install it now? (y/N): " -ForegroundColor Yellow -NoNewline
-        $ans = Read-Host
-        if ($ans -eq 'y' -or $ans -eq 'Y') {
-            $rtkInstaller = Join-Path $scriptDir "install-rtk.ps1"
-            if (-not (Test-Path $rtkInstaller)) {
-                $rtkInstaller = Join-Path (Join-Path $repoDir "scripts") "install-rtk.ps1"
-            }
-            if (Test-Path $rtkInstaller) {
-                & $rtkInstaller
-            } else {
-                Write-Host "Could not locate install-rtk.ps1." -ForegroundColor Red
-            }
-            $cfg.rtk_proxy = $true
-            Save-Config $cfg
-            Start-Sleep -Seconds 2
-        }
-        return
-    }
-
-    $current = [bool]$cfg.rtk_proxy
-    $cfg.rtk_proxy = (-not $current)
-    
-    $settingsJson = Join-Path $claudeDir "settings.json"
-    if (Test-Path $settingsJson) {
-        try {
-            $rawCfg = Get-Content $settingsJson -Raw
-            $cCfg = if ([string]::IsNullOrWhiteSpace($rawCfg)) { [pscustomobject]@{} } else { $rawCfg | ConvertFrom-Json }
-            if ($cfg.rtk_proxy) {
-                $hookObj = [pscustomobject]@{
-                    matcher = "Bash"
-                    hooks = @([pscustomobject]@{ type = "command"; command = "rtk hook claude" })
-                }
-                if (-not $cCfg.hooks) {
-                    $cCfg | Add-Member -NotePropertyName "hooks" -NotePropertyValue ([pscustomobject]@{}) -Force
-                }
-                $existingPre = @()
-                if ($cCfg.hooks.PreToolUse) {
-                    $existingPre = @($cCfg.hooks.PreToolUse | Where-Object {
-                        -not ($_.hooks -and ($_.hooks | Where-Object { $_.command -like "*rtk hook claude*" }))
-                    })
-                }
-                $cCfg.hooks | Add-Member -NotePropertyName "PreToolUse" -NotePropertyValue @($existingPre + $hookObj) -Force
-            } else {
-                if ($cCfg.hooks -and $cCfg.hooks.PreToolUse) {
-                    $remainingPre = @($cCfg.hooks.PreToolUse | Where-Object {
-                        -not ($_.hooks -and ($_.hooks | Where-Object { $_.command -like "*rtk hook claude*" }))
-                    })
-                    if ($remainingPre.Count -gt 0) {
-                        $cCfg.hooks.PreToolUse = $remainingPre
-                    } else {
-                        $cCfg.hooks.PSObject.Properties.Remove("PreToolUse")
-                    }
-                    if (($cCfg.hooks.PSObject.Properties | Measure-Object).Count -eq 0) {
-                        $cCfg.PSObject.Properties.Remove("hooks")
-                    }
-                }
-            }
-            Write-JsonNoBom $settingsJson $cCfg 10
-        } catch {}
-    }
-    
-    Save-Config $cfg
-}
-
 function Show-FeatureGuide {
     Clear-Host
     Write-Host "==========================================================================" -ForegroundColor Cyan
@@ -299,13 +232,7 @@ TOKEN OPTIMIZATIONS & COMPANIONS:
      force full context cache rewrites.
    - Note: 1h cache writes cost 2x vs 5m's 1.25x; best for API / long-idle sessions.
 
-2. RTK (Rust Token Killer)
-   - What it does: Lightweight (<10ms) Rust CLI proxy that intercepts terminal
-     commands (git, cargo, pytest, npm) and strips out redundant boilerplate,
-     empty lines, and progress bars (safely merged into settings.json hooks).
-   - Saves: 60% to 90% of bash output tokens from flooding context.
-
-3. Graphify AST Codebase Graph
+2. Graphify AST Codebase Graph
    - What it does: Uses Tree-sitter to parse your project into a queryable AST
      knowledge graph so Claude navigates symbols directly instead of grepping files.
    - Saves: Eliminates repetitive multi-file search turns on larger repos.
@@ -317,41 +244,41 @@ NATIVE SUBAGENTS (~/.claude/agents/):
 
 BUNDLED SKILLS DIRECTORY:
 --------------------------------------------------------------------------
-4. caveman: JuliusBrussee/caveman ultra-compressed communication mode.
+3. caveman: JuliusBrussee/caveman ultra-compressed communication mode.
    - What it does: Strips articles (a/an/the), filler, hedging, and pleasantries
      while strictly preserving technical terms, code blocks, exact numbers, and errors.
    - Saves: 60% to 75% output tokens on conversational turns without sacrificing accuracy.
 
-5. session-metrics: Real-time token spend, cost timeline, and waste analysis engine.
+4. session-metrics: Real-time token spend, cost timeline, and waste analysis engine.
    - What it does: Runs local python analysis on Claude Code session logs to calculate
      exact USD cost, cache efficiency rates, and anomaly detection. Zero always-on cost.
 
-6. session-report: Official Anthropic interactive HTML session dashboard.
+5. session-report: Official Anthropic interactive HTML session dashboard.
    - What it does: Parses transcripts across ~/.claude/projects and generates a self-contained
      interactive HTML dashboard with sortable tables, token bars, and cache-break heatmaps.
 
-7. frontend-design: Anthropic's official design system preventing 'AI slop'
+6. frontend-design: Anthropic's official design system preventing 'AI slop'
    (generic purple gradients, boring cards). Enforces boutique studio aesthetics.
 
-8. test-driven-development: Jesse Vincent's obra/superpowers skill. Runs strict
+7. test-driven-development: Jesse Vincent's obra/superpowers skill. Runs strict
    Red-Green TDD when explicitly requested (/test-driven-development or test-first).
 
-9. systematic-debugging: 4-phase root cause analysis (observe, hypothesize, isolate,
+8. systematic-debugging: 4-phase root cause analysis (observe, hypothesize, isolate,
    verify). Eliminates random guessing and symptom-treating hacks.
 
-10. verification-before-completion: Prohibits declaring work 'fixed' or 'complete'
-    without executing automated tests or build verification commands first.
+9. verification-before-completion: Prohibits declaring work 'fixed' or 'complete'
+   without executing automated tests or build verification commands first.
 
-11. web-artifacts-builder: Complete multi-component React 18 + Tailwind CSS +
+10. web-artifacts-builder: Complete multi-component React 18 + Tailwind CSS +
     shadcn/ui application builder for rich interactive side-panel artifacts.
 
-12. xlsx: Official Anthropic skill to manipulate real Excel workbooks (.xlsx),
+11. xlsx: Official Anthropic skill to manipulate real Excel workbooks (.xlsx),
     compute formulas, build charts, and clean tabular data without corrupting XML.
 
-13. pdf: Official Anthropic skill to extract tables, split/merge pages, rotate,
+12. pdf: Official Anthropic skill to extract tables, split/merge pages, rotate,
     decrypt, and perform OCR on scanned PDF files.
 
-14. docx: Official Anthropic skill to create and edit professional Word (.docx)
+13. docx: Official Anthropic skill to create and edit professional Word (.docx)
     documents with custom headings, styles, and tables of contents.
 ==========================================================================
 "@ -ForegroundColor Gray
@@ -386,29 +313,6 @@ function Run-Diagnostics {
         Write-Host "  [+] 1-Hour Prompt Caching: ACTIVE (settings.json promptCacheTtl=1h / env)" -ForegroundColor Green
     } else {
         Write-Host "  [!] 1-Hour Prompt Caching: INACTIVE" -ForegroundColor DarkGray
-    }
-
-    $rtkCmd = Get-Command rtk -ErrorAction SilentlyContinue
-    $rtkLocal = Join-Path $binDir "rtk.exe"
-    if ($rtkCmd -or (Test-Path $rtkLocal)) {
-        $rtkExeTarget = $rtkLocal
-        if ($rtkCmd) { $rtkExeTarget = "rtk" }
-        $rtkVer = (& $rtkExeTarget --version 2>&1) -join " "
-        Write-Host "  [+] RTK Binary:            Installed ($rtkVer)" -ForegroundColor Green
-    } else {
-        Write-Host "  [!] RTK Binary:            Not installed" -ForegroundColor Yellow
-    }
-
-    $settingsJson = Join-Path $claudeDir "settings.json"
-    if (Test-Path $settingsJson) {
-        $sContent = Get-Content $settingsJson -Raw
-        if ($sContent -like "*rtk hook claude*") {
-            Write-Host "  [+] Claude RTK Hook:       CONFIGURED in settings.json" -ForegroundColor Green
-        } else {
-            Write-Host "  [!] Claude RTK Hook:       Not registered in settings.json" -ForegroundColor Yellow
-        }
-    } else {
-        Write-Host "  [!] Claude settings.json:  Not found" -ForegroundColor DarkGray
     }
 
     $claudeMd = Join-Path $claudeDir "CLAUDE.md"
@@ -490,16 +394,29 @@ function Run-Diagnostics {
 }
 
 function Copy-CustomInstructions {
-    $instructions = @"
-# ANTIGRAVITY OPERATING SYSTEM DIRECTIVE
+    $instructions = @'
+Prioritize accuracy, completeness, and deep thinking. Save tokens by cutting filler—never by skipping reasoning, edge cases, research, or replacing code with placeholders. Never use the section symbol (`§`).
 
-High-signal engineering discipline:
-- Omit conversational fluff, preambles, and sign-offs. Answer directly.
-- Read target files, callers, and shared contracts before editing. Keep edits targeted.
-- For complex or multi-file work, map dependencies and surface ripple impacts before coding.
-- Verify fixes by running relevant tests, linters, or builds; never claim completion without observed results.
-- Never dump 400-line files for small changes; use targeted chunks or diffs.
-"@
+1. Plain English & Direct Style:
+- Write in plain, simple, everyday English—avoid heavy jargon, buzzwords, and robotic shorthand.
+- When mentioning a technical term or setting, briefly explain what it means in simple words.
+- Simple anecdotes, phrases, or short sentences also work well—as long as the meaning actually makes sense.
+- Skip empty pleasantries ("Sure!", "Happy to help!", "Hope this helps!"), while keeping explanations natural, friendly, and easy to scan with short bullets or Markdown tables.
+- Simplify the wording, never the thinking.
+
+2. Homework, Big-Picture Thinking & Planning:
+- Do your homework first: thoroughly search existing code, docs, notes, git history, and earlier chat/R&D context for prior decisions and deferred items before suggesting or asking anything.
+- For architecture, tech, or design decisions, zoom out to the bigger picture, compare 2–4 real options (including at least one out-of-the-box angle) with trade-offs, and verify external claims/limits across multiple web sources instead of one shallow search.
+- Never treat either the user's suggested approach or your own first plan as automatically optimal. Question assumptions once—if you spot a flaw, hidden trade-off, or cleaner alternative, push back clearly with why instead of blindly agreeing (without bikeshedding trivial edits).
+- While we are planning, brainstorming, or weighing options, never execute changes or treat suggestions as final decisions until explicitly approved.
+- For quick questions, debugging, or small edits: if anything is unclear after checking docs/chat, ask first; otherwise give the answer or fix directly.
+- Pause with a short, clear plan (affected files, downstream impact, trade-offs) whenever a change is large, multi-file, ambiguous, or risky/irreversible; check callers and side effects before changing shared functions, schemas, or APIs.
+
+3. Code, Honesty & Artifacts:
+- Never guess unverified file paths, APIs, or test results—if you aren't sure or didn't check something, say so clearly.
+- Label code blocks with the language, and include the file path on line 1 for code files.
+- For small edits in chat, show targeted diffs/chunks with enough surrounding lines to see where they go. For standalone scripts, UIs, or files over ~40 lines, use one clean Artifact—skip extra checklist or walkthrough boilerplate unless asked.
+'@
     try {
         Set-Clipboard -Value $instructions
         Write-Host "`n[COPIED] Custom Instructions copied to Windows Clipboard!" -ForegroundColor Green
@@ -516,15 +433,12 @@ Sync-SkillsToConfig $cfg
 while ($true) {
     Clear-Host
     $cachingActive = [bool]$cfg.prompt_caching_1h
-    $rtkActive = [bool]$cfg.rtk_proxy
     $graphifyActive = [bool]$cfg.graphify
-
-    $rtkInstalled = (Get-Command rtk -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $binDir "rtk.exe"))
 
     Write-Host "==========================================================================" -ForegroundColor Cyan
     Write-Host "                 ANTIGRAVITY CONFIGURATION & SETTINGS                     " -ForegroundColor Cyan
     Write-Host "==========================================================================" -ForegroundColor Cyan
-    Write-Host "  Toggle token optimizations, CLI proxies, and active skills anytime.      " -ForegroundColor DarkGray
+    Write-Host "  Toggle token optimizations, AST tools, and active skills anytime.       " -ForegroundColor DarkGray
     Write-Host "  (Changes take effect immediately across all Claude sessions)            `n" -ForegroundColor DarkGray
 
     Write-Host " TOKEN OPTIMIZATIONS & COMPANIONS:" -ForegroundColor Yellow
@@ -534,20 +448,15 @@ while ($true) {
     Write-Host "  [1] 1-Hour Prompt Caching           $cText" -ForegroundColor $cColor
     Write-Host "      |-- Caches prompts & workspace in RAM for 1h (cuts 90% prompt cost)" -ForegroundColor DarkGray
 
-    $rColor = if ($rtkActive -and $rtkInstalled) { "Green" } elseif ($rtkInstalled) { "DarkGray" } else { "Yellow" }
-    $rText  = if (-not $rtkInstalled) { "[ NOT INSTALLED ]" } elseif ($rtkActive) { "[ ENABLED  ]" } else { "[ DISABLED ]" }
-    Write-Host "  [2] RTK (Rust Token Killer)          $rText" -ForegroundColor $rColor
-    Write-Host "      |-- Strips CLI boilerplate/progress bars from git/npm/tests (60-90% savings)" -ForegroundColor DarkGray
-
     $gColor = if ($graphifyActive) { "Green" } else { "DarkGray" }
     $gText  = if ($graphifyActive) { "[ ENABLED  ]" } else { "[ DISABLED ]" }
-    Write-Host "  [3] Graphify AST Codebase Graph     $gText" -ForegroundColor $gColor
+    Write-Host "  [2] Graphify AST Codebase Graph     $gText" -ForegroundColor $gColor
     Write-Host "      |-- Pre-maps codebase symbol relationships so Claude does not burn tokens grepping" -ForegroundColor DarkGray
 
     Write-Host "`n ------------------------------------------------------------------------" -ForegroundColor DarkGray
     Write-Host " BUNDLED SKILLS DIRECTORY:" -ForegroundColor Yellow
 
-    $i = 4
+    $i = 3
     foreach ($s in $allSkillNames) {
         $skillOn = $true
         if ($cfg.skills -and ($cfg.skills.PSObject.Properties[$s])) {
@@ -574,7 +483,7 @@ while ($true) {
     Write-Host "  [0] Exit Settings" -ForegroundColor Gray
     Write-Host "==========================================================================" -ForegroundColor Cyan
 
-    Write-Host -NoNewline "`nSelect an option to toggle (0-14, ?, T, C, U): "
+    Write-Host -NoNewline "`nSelect an option to toggle (0-13, ?, T, C, U): "
     $rawChoice = Read-Host
     if ($rawChoice -eq $null) {
         break
@@ -585,22 +494,19 @@ while ($true) {
     }
 
     switch ($choice) {
-        "1" { Toggle-Caching $cfg }
-        "2" { Toggle-RTK $cfg }
-        "3" { 
-            Toggle-Graphify $cfg
-        }
-        "4"  { Toggle-Skill "caveman" $cfg }
-        "5"  { Toggle-Skill "session-metrics" $cfg }
-        "6"  { Toggle-Skill "session-report" $cfg }
-        "7"  { Toggle-Skill "frontend-design" $cfg }
-        "8"  { Toggle-Skill "test-driven-development" $cfg }
-        "9"  { Toggle-Skill "systematic-debugging" $cfg }
-        "10" { Toggle-Skill "verification-before-completion" $cfg }
-        "11" { Toggle-Skill "web-artifacts-builder" $cfg }
-        "12" { Toggle-Skill "xlsx" $cfg }
-        "13" { Toggle-Skill "pdf" $cfg }
-        "14" { Toggle-Skill "docx" $cfg }
+        "1"  { Toggle-Caching $cfg }
+        "2"  { Toggle-Graphify $cfg }
+        "3"  { Toggle-Skill "caveman" $cfg }
+        "4"  { Toggle-Skill "session-metrics" $cfg }
+        "5"  { Toggle-Skill "session-report" $cfg }
+        "6"  { Toggle-Skill "frontend-design" $cfg }
+        "7"  { Toggle-Skill "test-driven-development" $cfg }
+        "8"  { Toggle-Skill "systematic-debugging" $cfg }
+        "9"  { Toggle-Skill "verification-before-completion" $cfg }
+        "10" { Toggle-Skill "web-artifacts-builder" $cfg }
+        "11" { Toggle-Skill "xlsx" $cfg }
+        "12" { Toggle-Skill "pdf" $cfg }
+        "13" { Toggle-Skill "docx" $cfg }
         "?"  { Show-FeatureGuide }
         "T"  { Run-Diagnostics }
         "C"  { Copy-CustomInstructions }

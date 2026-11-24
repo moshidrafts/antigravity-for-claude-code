@@ -88,9 +88,11 @@ if (Test-Path $claudeBak) {
     }
 }
 
-Write-Host "`n[3/5] Cleaning up RTK hooks & files..." -ForegroundColor Cyan
+Write-Host "`n[3/5] Cleaning up hooks, launchers & legacy files..." -ForegroundColor Cyan
 $rtkMd = Join-Path $claudeDir "RTK.md"
 if (Test-Path $rtkMd) { Remove-Item $rtkMd -Force }
+$rtkExe = Join-Path $binDir "rtk.exe"
+if (Test-Path $rtkExe) { Remove-Item $rtkExe -Force }
 
 $settingsJson = Join-Path $claudeDir "settings.json"
 if (Test-Path $settingsJson) {

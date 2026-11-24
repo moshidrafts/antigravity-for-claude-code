@@ -58,8 +58,8 @@ elif [ -f "$CLAUDE_DIR/CLAUDE.md" ]; then
     fi
 fi
 
-echo "[3/5] Cleaning up hooks and launchers..."
-rm -f "$CLAUDE_DIR/RTK.md" 2>/dev/null || true
+echo "[3/5] Cleaning up hooks, launchers & legacy files..."
+rm -f "$CLAUDE_DIR/RTK.md" "$BIN_DIR/rtk" 2>/dev/null || true
 rm -f "$BIN_DIR/agy-settings" 2>/dev/null || true
 rm -f "$BIN_DIR/settings.sh" 2>/dev/null || true
 

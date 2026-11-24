@@ -1,6 +1,6 @@
 # 🚀 Antigravity Protocol for Claude Code (1-Click Suite)
 
-> **Supercharge Claude Code v2.1+ with lean engineering discipline.** Cut 60–90% terminal and output noise with RTK and Caveman, map large repos with Graphify AST graphs, delegate isolated analysis to native subagents (`architect` & `verifier`), and enforce zero-fluff verification without fighting Claude's native Plan Mode or Auto-Memory.
+> **Supercharge Claude Code v2.1+ with lean engineering discipline.** Cut output noise on demand with Caveman, map large repos with Graphify AST graphs, delegate isolated analysis to native subagents (`architect` & `verifier`), and enforce deep research, sanity-checks, and zero-fluff verification without fighting Claude's native Plan Mode or Auto-Memory.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows | macOS | Linux](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#-1-click-installation)
@@ -16,7 +16,7 @@
 | **Conversational Fluff:** Starts with *"Sure, I'd be happy to help!"* and ends with *"Hope this helps!"*. | **Simple English + Zero Fluff:** Plain everyday language (via custom `Simple English` output style) with zero corporate filler. |
 | **Repo Clutter & Conflicting Rules:** Legacy directives dump leftover `.md` files and fight native Plan Mode. | **Native v2.1 Alignment:** Works cleanly with `Shift+Tab` `/plan`, `autoMode`, `advisorModel` (`fable`), `Compact instructions`, and built-in Auto-Memory. |
 | **Silent Breakages:** Modifies connected functions without checking callers or running tests. | **Native Subagents:** Delegates read-only dependency tracing to `architect` and test checks to `verifier`. |
-| **Noisy Bash Logs:** `git`, `pytest`, and `npm` logs flood context with progress bars and boilerplate. | **RTK CLI Compression:** Strips bash boilerplate safely in `settings.json` hooks (60–90% token savings). |
+| **Shallow Guessing:** Skips prior notes/docs, agrees blindly, and stops at one quick search. | **Homework & Sanity-Checks:** Checks docs/code/history first, compares 2–4 real options + alternatives, and pushes back when flawed. |
 | **Blind Grepping:** Burns tokens reading files line-by-line across large repositories. | **AST Knowledge Graphs:** Pre-maps code symbols and relationships via Tree-sitter (`graphify`). |
 
 ---
@@ -44,6 +44,33 @@
 git clone https://github.com/moshidrafts/antigravity-for-claude-code.git && cd antigravity-for-claude-code && chmod +x install.sh && ./install.sh
 ```
 
+### 📋 Claude Chat Custom Instructions
+Paste this into **Claude Desktop / Web → Settings → Custom Instructions** for regular Claude Chat (both installers also copy it to your clipboard automatically). **Claude Code** (including **Claude Desktop's Code tab**) reads `~/.claude/CLAUDE.md` and `~/.claude/output-styles/simple-english.md` instead.
+
+```markdown
+Prioritize accuracy, completeness, and deep thinking. Save tokens by cutting filler—never by skipping reasoning, edge cases, research, or replacing code with placeholders. Never use the section symbol (`§`).
+
+1. Plain English & Direct Style:
+- Write in plain, simple, everyday English—avoid heavy jargon, buzzwords, and robotic shorthand.
+- When mentioning a technical term or setting, briefly explain what it means in simple words.
+- Simple anecdotes, phrases, or short sentences also work well—as long as the meaning actually makes sense.
+- Skip empty pleasantries ("Sure!", "Happy to help!", "Hope this helps!"), while keeping explanations natural, friendly, and easy to scan with short bullets or Markdown tables.
+- Simplify the wording, never the thinking.
+
+2. Homework, Big-Picture Thinking & Planning:
+- Do your homework first: thoroughly search existing code, docs, notes, git history, and earlier chat/R&D context for prior decisions and deferred items before suggesting or asking anything.
+- For architecture, tech, or design decisions, zoom out to the bigger picture, compare 2–4 real options (including at least one out-of-the-box angle) with trade-offs, and verify external claims/limits across multiple web sources instead of one shallow search.
+- Never treat either the user's suggested approach or your own first plan as automatically optimal. Question assumptions once—if you spot a flaw, hidden trade-off, or cleaner alternative, push back clearly with why instead of blindly agreeing (without bikeshedding trivial edits).
+- While we are planning, brainstorming, or weighing options, never execute changes or treat suggestions as final decisions until explicitly approved.
+- For quick questions, debugging, or small edits: if anything is unclear after checking docs/chat, ask first; otherwise give the answer or fix directly.
+- Pause with a short, clear plan (affected files, downstream impact, trade-offs) whenever a change is large, multi-file, ambiguous, or risky/irreversible; check callers and side effects before changing shared functions, schemas, or APIs.
+
+3. Code, Honesty & Artifacts:
+- Never guess unverified file paths, APIs, or test results—if you aren't sure or didn't check something, say so clearly.
+- Label code blocks with the language, and include the file path on line 1 for code files.
+- For small edits in chat, show targeted diffs/chunks with enough surrounding lines to see where they go. For standalone scripts, UIs, or files over ~40 lines, use one clean Artifact—skip extra checklist or walkthrough boilerplate unless asked.
+```
+
 ---
 
 ## 🎛️ Interactive Settings Manager (`agy-settings`)
@@ -59,34 +86,32 @@ Once installed, simply type **`agy-settings`** from **any terminal on your PC** 
  TOKEN OPTIMIZATIONS & COMPANIONS:
   [1] 1-Hour Prompt Caching           [ ENABLED  ]
       |-- Caches prompts & workspace in RAM for 1h (cuts 90% prompt cost)
-  [2] RTK (Rust Token Killer)          [ ENABLED  ]
-      |-- Strips CLI boilerplate/progress bars from git/npm/tests (60-90% savings)
-  [3] Graphify AST Codebase Graph     [ ENABLED  ]
+  [2] Graphify AST Codebase Graph     [ ENABLED  ]
       |-- Pre-maps codebase symbol relationships so Claude doesn't burn tokens grepping
 
  ------------------------------------------------------------------------
  BUNDLED SKILLS DIRECTORY:
-  [ 4] caveman                        [ ENABLED  ]
+  [ 3] caveman                        [ ENABLED  ]
       |-- JuliusBrussee: Ultra-compressed token communication (cuts 60-75% output tokens)
-  [ 5] session-metrics                [ ENABLED  ]
+  [ 4] session-metrics                [ ENABLED  ]
       |-- Real-time session token cost timeline, cache efficiency & waste analysis
-  [ 6] session-report                 [ ENABLED  ]
+  [ 5] session-report                 [ ENABLED  ]
       |-- Official Anthropic: Self-contained interactive HTML session dashboard
-  [ 7] frontend-design                [ ENABLED  ]
+  [ 6] frontend-design                [ ENABLED  ]
       |-- Anthropic boutique visual design standards (anti-AI slop)
-  [ 8] test-driven-development        [ ENABLED  ]
+  [ 7] test-driven-development        [ ENABLED  ]
       |-- obra/superpowers: Scoped Red-Green TDD workflow when test-first requested
-  [ 9] systematic-debugging           [ ENABLED  ]
+  [ 8] systematic-debugging           [ ENABLED  ]
       |-- obra/superpowers: 4-phase root cause analysis before fixes
-  [10] verification-before-completion [ ENABLED  ]
+  [ 9] verification-before-completion [ ENABLED  ]
       |-- obra/superpowers: Requires automated test proof before claims
-  [11] web-artifacts-builder          [ ENABLED  ]
+  [10] web-artifacts-builder          [ ENABLED  ]
       |-- Anthropic: React 18 + Tailwind + shadcn/ui multi-component apps
-  [12] xlsx                           [ ENABLED  ]
+  [11] xlsx                           [ ENABLED  ]
       |-- Anthropic: Native Excel spreadsheet creation, formulas & data
-  [13] pdf                            [ ENABLED  ]
+  [12] pdf                            [ ENABLED  ]
       |-- Anthropic: PDF text/table extraction, page merging & OCR
-  [14] docx                           [ ENABLED  ]
+  [13] docx                           [ ENABLED  ]
       |-- Anthropic: Word document formatting, styling & template generator
 
  ------------------------------------------------------------------------
@@ -100,7 +125,7 @@ Once installed, simply type **`agy-settings`** from **any terminal on your PC** 
 ```
 
 - **Everything is ENABLED by default** for maximum power.
-- **1-Click Diagnostics `[T]`**: Instantly verifies that your Claude CLI, RTK proxy hook, prompt caching environment, Graphify binary, and skills are active.
+- **1-Click Diagnostics `[T]`**: Instantly verifies that your Claude CLI, prompt caching environment, `Simple English` output style, `advisorModel`, Graphify binary, subagents, and skills are active.
 - **In-Depth Guide `[?]`**: Press `?` inside the menu to read an explanation of every feature without leaving the terminal.
 - **Zero-Dependency Toggling**: Uses a self-contained `~/.claude/skills-catalog/`, so you can toggle skills anytime even if you delete the cloned repo folder.
 - State is saved persistently in `~/.claude/antigravity.json`.
@@ -116,7 +141,6 @@ Here is the complete breakdown of every optimization, companion tool, bundled sk
 | Feature | Default | Purpose & Token Impact | When to Keep ON / When to Disable |
 | :--- | :---: | :--- | :--- |
 | **1-Hour Prompt Caching** | **ON** | Caches system prompt & repository context in server RAM for 1 hour. **Saves up to 90% on input tokens** for multi-turn sessions. | Keep **ON** permanently. Disable only if you are actively modifying system prompts and need cache busting on every turn. |
-| **RTK (Rust Token Killer)** | **ON** | High-speed proxy that intercepts terminal command outputs (`git status`, `cargo test`, `pytest`, `npm`) and strips boilerplate, noise, and progress bars. **Cuts bash output tokens by 60–90%**. | Keep **ON** for all CLI workflows. Disable only if you need raw, uncompressed CLI logs for debugging obscure terminal errors. |
 | **Graphify AST Graph** | **ON** | Uses Tree-sitter to parse your codebase into an AST knowledge graph so Claude navigates symbols directly instead of grepping files. **Cuts exploration tokens up to 70x**. | Keep **ON** across all projects. Use `/graphify` in Claude Code to build or query your graph. |
 
 ---
@@ -331,24 +355,19 @@ Unlike third-party plugin packs that inject thousands of always-on tokens into e
 ### 1. 1-Hour Prompt Caching (Automated)
 Both `setup-antigravity-claude.bat` and `install.sh` configure `"promptCacheTtl": "1h"` and `"subagentPromptCacheTtl": "1h"` in `~/.claude/settings.json` alongside `ENABLE_PROMPT_CACHING_1H=1` so context survives longer breaks without full cache rewrites. *(Note: 1h cache writes carry a 2× base input cost vs. 5m's 1.25×; best for API and long-idle workflows.)*
 
-### 2. RTK (Rust Token Killer) Integration
-[RTK](https://github.com/rtk-ai/rtk) is a high-speed CLI proxy that strips boilerplate and progress bar noise from bash tools (`git`, `cargo`, `pytest`, etc.), reducing token consumption by 60–90%.
-- **1-Click Install:** Run `scripts/install-rtk.ps1` (or `./scripts/install-rtk.sh` on Unix), or select option `[2]` inside `settings.bat`.
-- Safely merges its `PreToolUse` Bash hook into `~/.claude/settings.json` without overwriting existing hooks.
-
-### 3. Graphify AST Codebase Knowledge Graph
+### 2. Graphify AST Codebase Knowledge Graph
 [Graphify](https://github.com/Graphify-Labs/graphify) parses codebases into Tree-sitter AST relationships (call graphs, imports, class hierarchies) so Claude queries symbols directly:
 - **CLI Commands**:
   - `/graphify .` : Extracts AST graph and generates interactive HTML architecture visualizer.
   - `/graphify query "How does auth flow?"` : Traverses the graph to answer questions without burning tokens grepping.
 - Automatically managed and toggled via `agy-settings`.
 
-### 4. Zero-Bloat Architecture & Clean Tooling
+### 3. Zero-Bloat Architecture & Clean Tooling
 Unlike third-party plugin packs that inject thousands of always-on tokens into every prompt and spam your slash (`/`) autocomplete menu with dozens of noisy colon-prefixed commands:
 - **Clean `/` Command Palette**: Only the pristine native skills and clean commands exist in your menu.
 - **Silent Compiler LSPs**: Automatically provisions `pyright-lsp` and `typescript-lsp` for zero-token compiler accuracy.
 
-### 5. Safe Uninstaller (`uninstall.bat` / `uninstall.sh`)
+### 4. Safe Uninstaller (`uninstall.bat` / `uninstall.sh`)
 Need to revert? Double-click `uninstall.bat` or run `./uninstall.sh`. It safely cleans up all Antigravity skills, resets environment variables, and preserves any personal custom skills outside this suite.
 
 ---
