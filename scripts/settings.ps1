@@ -240,7 +240,8 @@ TOKEN OPTIMIZATIONS & COMPANIONS:
 NATIVE SUBAGENTS (~/.claude/agents/):
 --------------------------------------------------------------------------
 * architect: Read-only Plan Mode dependency & blast-radius analyst.
-* verifier:  Isolated test, lint, and build verification worker.
+* verifier:  Isolated test, lint, and build verification worker (Sonnet).
+* scout:     Fast read-only file/grep/log search worker (Haiku).
 
 BUNDLED SKILLS DIRECTORY:
 --------------------------------------------------------------------------
@@ -335,10 +336,10 @@ function Run-Diagnostics {
 
     $agentsDir = Join-Path $claudeDir "agents"
     $agentCount = 0
-    foreach ($ag in @("architect.md", "verifier.md")) {
+    foreach ($ag in @("architect.md", "verifier.md", "scout.md")) {
         if (Test-Path (Join-Path $agentsDir $ag)) { $agentCount++ }
     }
-    Write-Host "  [+] Native Subagents:      $agentCount of 2 installed (architect, verifier)" -ForegroundColor Green
+    Write-Host "  [+] Native Subagents:      $agentCount of 3 installed (architect, verifier, scout)" -ForegroundColor Green
 
     $stylePath = Join-Path $claudeDir "output-styles\simple-english.md"
     $activeStyle = $null

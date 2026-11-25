@@ -19,7 +19,7 @@ LOCAL_STYLES="$SCRIPT_DIR/output-styles"
 
 mkdir -p "$CLAUDE_DIR" "$SKILLS_DIR" "$AGENTS_DIR" "$STYLES_DIR" "$CATALOG_DIR" "$BIN_DIR"
 
-echo -n "[1/6] Deploying 12 skills, 2 subagents, and Simple English style to $CLAUDE_DIR... "
+echo -n "[1/6] Deploying 12 skills, 3 subagents, and Simple English style to $CLAUDE_DIR... "
 for legacy in "antigravity" "antigravity-planner" "neural-context"; do
     rm -rf "$SKILLS_DIR/$legacy" "$CATALOG_DIR/$legacy" "$CLAUDE_DIR/skills-disabled/$legacy" 2>/dev/null || true
 done
@@ -215,7 +215,7 @@ echo ""
 echo "=========================================================================="
 echo "                    3. SETTINGS & GLOBAL COMMAND                          "
 echo "=========================================================================="
-echo "  * All 12 skills, 2 subagents, and 1-hour caching are ENABLED by default."
+echo "  * All 12 skills, 3 subagents, and 1-hour caching are ENABLED by default."
 echo "  * You can now run 'agy-settings' from ANY terminal!"
 echo "  * Or run './settings.sh' anytime from this folder."
 echo "=========================================================================="

@@ -43,7 +43,7 @@ for s in "${ALL_SKILLS[@]}"; do
     rm -rf "$SKILLS_DIR/$s" 2>/dev/null || true
     rm -rf "$DISABLED_DIR/$s" 2>/dev/null || true
 done
-rm -f "$CLAUDE_DIR/agents/architect.md" "$CLAUDE_DIR/agents/verifier.md" 2>/dev/null || true
+rm -f "$CLAUDE_DIR/agents/architect.md" "$CLAUDE_DIR/agents/verifier.md" "$CLAUDE_DIR/agents/scout.md" 2>/dev/null || true
 rm -f "$CLAUDE_DIR/output-styles/simple-english.md" 2>/dev/null || true
 rm -rf "$CATALOG_DIR" 2>/dev/null || true
 

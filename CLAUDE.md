@@ -17,6 +17,12 @@ High-signal engineering discipline for Claude Code. Keep responses direct, verif
 - **Native Planning:** For complex, multi-file, or high-risk changes, use Claude Code's native Plan Mode (`/plan` / `Shift+Tab`) or the read-only `architect` subagent. Do NOT create unrequested `implementation_plan.md`, `task.md`, `walkthrough.md`, `.cursorrules`, or `system_architecture.md` files in project roots.
 - **Minimal Blast Radius (On Edits):** Once an approach is approved, keep code changes cleanly scoped and surface cross-module side effects before altering shared interfaces.
 - **Verify Before Completion:** Run the relevant tests, build, or typechecker (or delegate to the `verifier` subagent) after your final edit. Never claim tests pass or a fix works without observed command output.
+- **Delegate by Model (Subagents):** The main chat (e.g. Opus) keeps planning, tricky debugging, and final decisions. Hand work to a subagent when its output would be big or noisy:
+  - `scout` (Haiku): wide text, config, doc-path, or long-log sweeps across many files. Prefer LSP (`pyright-lsp`/`typescript-lsp`) or `/graphify` first for exact code-symbol jumps.
+  - `verifier` (Sonnet): after edits, run tests, builds, linters, or typecheckers and report factual failures.
+  - `architect` (main model): blast-radius and design analysis before multi-file changes.
+  - One-off helpers via the Agent tool: `model: "haiku"` for mechanical lookups, `model: "sonnet"` for routine coding or doc/web summaries. Never send nuanced doc reviews or past-decision homework to Haiku.
+  - Skip delegation for quick lookups (1–3 files or short commands)—doing it directly is cheaper. Give helpers a self-contained brief (they start with zero chat history), treat reports as leads to spot-check (not proof), and keep parallel helpers to 2–3 to avoid rate limits.
 
 ## Tooling & Environment
 - Prefer Claude Code's native `Read`, `Edit`, `Grep`, `Glob`, and `Bash` tools as best suited to the task (including `git` and diagnostics).

@@ -1,6 +1,6 @@
 # 🚀 Antigravity Protocol for Claude Code (1-Click Suite)
 
-> **Supercharge Claude Code v2.1+ with lean engineering discipline.** Cut output noise on demand with Caveman, map large repos with Graphify AST graphs, delegate isolated analysis to native subagents (`architect` & `verifier`), and enforce deep research, sanity-checks, and zero-fluff verification without fighting Claude's native Plan Mode or Auto-Memory.
+> **Supercharge Claude Code v2.1+ with lean engineering discipline.** Cut output noise on demand with Caveman, map large repos with Graphify AST graphs, delegate isolated analysis to native subagents (`architect`, `verifier` & `scout`), and enforce deep research, sanity-checks, and zero-fluff verification without fighting Claude's native Plan Mode or Auto-Memory.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows | macOS | Linux](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#-1-click-installation)
@@ -15,7 +15,7 @@
 | :--- | :--- |
 | **Conversational Fluff:** Starts with *"Sure, I'd be happy to help!"* and ends with *"Hope this helps!"*. | **Simple English + Zero Fluff:** Plain everyday language (via custom `Simple English` output style) with zero corporate filler. |
 | **Repo Clutter & Conflicting Rules:** Legacy directives dump leftover `.md` files and fight native Plan Mode. | **Native v2.1 Alignment:** Works cleanly with `Shift+Tab` `/plan`, `autoMode`, `advisorModel` (`fable`), `Compact instructions`, and built-in Auto-Memory. |
-| **Silent Breakages:** Modifies connected functions without checking callers or running tests. | **Native Subagents:** Delegates read-only dependency tracing to `architect` and test checks to `verifier`. |
+| **Silent Breakages:** Modifies connected functions without checking callers or running tests. | **Model-Tiered Subagents:** Delegates wide searches to `scout` (Haiku), blast-radius checks to `architect` (main model), and test/build checks to `verifier` (Sonnet). |
 | **Shallow Guessing:** Skips prior notes/docs, agrees blindly, and stops at one quick search. | **Homework & Sanity-Checks:** Checks docs/code/history first, compares 2–4 real options + alternatives, and pushes back when flawed. |
 | **Blind Grepping:** Burns tokens reading files line-by-line across large repositories. | **AST Knowledge Graphs:** Pre-maps code symbols and relationships via Tree-sitter (`graphify`). |
 
@@ -28,11 +28,11 @@
    ```bash
    git clone https://github.com/moshidrafts/antigravity-for-claude-code.git
    ```
-   2. Double-click **`setup-antigravity-claude.bat`**.
+2. Double-click **`setup-antigravity-claude.bat`**.
 3. **What happens automatically:**
    - Deploys all **12 clean skills** to `~/.claude/skills/` and stores an offline catalog in `~/.claude/skills-catalog/`.
-   - Deploys **2 native subagents** (`architect`, `verifier`) to `~/.claude/agents/` and the **Simple English** output style to `~/.claude/output-styles/`.
-   - Injects the lean (<30 line) global `CLAUDE.md` operating directive (with safe prompt & `.bak` backup if customized).
+   - Deploys **3 native subagents** (`architect`, `verifier`, `scout`) to `~/.claude/agents/` and the **Simple English** output style to `~/.claude/output-styles/`.
+   - Injects the lean global `CLAUDE.md` operating directive (with safe prompt & `.bak` backup if customized).
    - Registers the global **`agy-settings`** CLI command in your PATH.
    - Configures native `settings.json` defaults: **1-Hour Prompt Caching** (`"promptCacheTtl": "1h"`, `"subagentPromptCacheTtl": "1h"` + `ENABLE_PROMPT_CACHING_1H=1`), **`Simple English`** output style, **`advisorModel: "fable"`**, Desktop notifications, and community marketplaces.
    - Links **Graphify AST Graph** (`graphify.exe`) into your PATH if Python is present.
@@ -145,9 +145,9 @@ Here is the complete breakdown of every optimization, companion tool, bundled sk
 
 ---
 
-### ⚡ Interactive Command Center (12 Native Skills & 2 Subagents)
+### ⚡ Interactive Command Center (12 Native Skills & 3 Subagents)
 
-All **12 native skills** are installed into `~/.claude/skills/` (toggled via `agy-settings`), and **2 native subagents** (`architect`, `verifier`) are installed into `~/.claude/agents/` so Claude Code v2.1+ can delegate heavy research and test verification in isolated context windows.
+All **12 native skills** are installed into `~/.claude/skills/` (toggled via `agy-settings`), and **3 native subagents** (`architect`, `verifier`, `scout`) are installed into `~/.claude/agents/` so Claude Code v2.1+ can delegate wide searches, dependency analysis, and test verification in isolated context windows.
 
 > [!TIP]
 > **Click any slash command below to interactively expand its triggers, behavioral impact, and token savings!**
@@ -315,14 +315,24 @@ All **12 native skills** are installed into `~/.claude/skills/` (toggled via `ag
 
 ---
 
-### 🤖 Native Claude Code Subagents (2 Workers)
+### 🤖 Native Claude Code Subagents (3 Workers)
 
 Installed into `~/.claude/agents/` for isolated execution without polluting your main context window:
 
-| Subagent | Permission & Tools | Role |
-| :--- | :--- | :--- |
-| **`architect`** | `plan` (Read-only: `Read`, `Grep`, `Glob`) | Maps callers, dependency graphs, and blast radius before complex edits without creating junk `.md` files. |
-| **`verifier`** | `Read`, `Grep`, `Glob`, `Bash` | Runs test suites, linters, typecheckers, or builds in an isolated context and reports factual pass/fail evidence. |
+| Subagent | Model | Permission & Tools | Role |
+| :--- | :--- | :--- | :--- |
+| **`architect`** | `inherit` (main model) | `plan` (Read-only: `Read`, `Grep`, `Glob`) | Maps callers, dependency graphs, and blast radius before complex edits without creating junk `.md` files. |
+| **`verifier`** | `sonnet` | `Read`, `Grep`, `Glob`, `Bash` | Runs test suites, linters, typecheckers, or builds in an isolated context and reports factual pass/fail evidence. |
+| **`scout`** | `haiku` | Read-only: `Read`, `Grep`, `Glob` | Fast, cheap wide searches (definitions, call sites, matching paths, long logs) so Opus quota and context stay clean. Results are leads to spot-check, not proof. |
+
+The main chat (e.g. **Opus**) keeps planning, tricky debugging, and final decisions. The `Delegate by Model` rule in `CLAUDE.md` explicitly names these workers so Claude Desktop actually delegates to them instead of doing everything on Opus.
+
+> [!NOTE]
+> **Realistic expectations for model-tiered subagents:**
+> - **Worth it for big/noisy output only:** Each subagent starts from a fresh context window, so for a quick single-file read, the main model doing it directly is cheaper.
+> - **Treat Haiku hits as leads, not proof:** Spot-check key findings from `scout` before building on them, and never send nuanced doc reviews or past-decision homework to Haiku.
+> - **Respect rate limits:** Sonnet and Haiku still count against usage limits (just more slowly). Keep parallel helpers to **2–3** at a time.
+> - **No blanket env override:** Pinning `model:` per agent file + the `CLAUDE.md` rule beats setting a blanket `CLAUDE_CODE_SUBAGENT_MODEL` override (never force all subagents to Haiku).
 
 ---
 
@@ -376,10 +386,11 @@ Need to revert? Double-click `uninstall.bat` or run `./uninstall.sh`. It safely 
 
 ```mermaid
 graph TD
-    A["1. Native Plan Mode (/plan or Shift+Tab)"] --> B["architect subagent traces callers & blast radius"]
-    B --> C{"User Approves Plan"}
-    C -->|"Approved"| D["Targeted Edits via native Edit tool + Auto-Memory"]
-    D --> E["verifier subagent runs tests, lint & build checks"]
+    A["1. Wide Discovery (optional): scout (Haiku) finds files, refs & logs"] --> B["2. Native Plan Mode (/plan or Shift+Tab) in Main Chat (Opus)"]
+    B --> C["architect (main model) traces callers & blast radius"]
+    C --> D{"User Approves Plan"}
+    D -->|"Approved"| E["Targeted Edits via native Edit tool + Auto-Memory"]
+    E --> F["verifier (Sonnet) runs tests, lint & build checks"]
 ```
 
 ---

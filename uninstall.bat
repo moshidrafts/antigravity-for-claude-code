@@ -48,7 +48,7 @@ $skillsToRemove = @(
     "docx"
 )
 
-$agentsToRemove = @("architect.md", "verifier.md")
+$agentsToRemove = @("architect.md", "verifier.md", "scout.md")
 $agentsDir = Join-Path $claudeDir "agents"
 
 Write-Host "`n[1/5] Removing Antigravity skills, subagents, and catalog..." -ForegroundColor Cyan

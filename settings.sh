@@ -115,7 +115,8 @@ TOKEN OPTIMIZATIONS & COMPANIONS:
 NATIVE SUBAGENTS (~/.claude/agents/):
 --------------------------------------------------------------------------
 * architect: Read-only Plan Mode dependency & blast-radius analyst.
-* verifier:  Isolated test, lint, and build verification worker.
+* verifier:  Isolated test, lint, and build verification worker (Sonnet).
+* scout:     Fast read-only file/grep/log search worker (Haiku).
 
 BUNDLED SKILLS:
 --------------------------------------------------------------------------
@@ -176,10 +177,10 @@ run_diagnostics() {
     echo -e "  \033[32m[+]\033[0m Active Skills:         $activeCount/${#ALL_SKILLS[@]} toggled skills (+graphify)"
 
     agentCount=0
-    for ag in "architect.md" "verifier.md"; do
+    for ag in "architect.md" "verifier.md" "scout.md"; do
         [ -f "$CLAUDE_DIR/agents/$ag" ] && ((agentCount++))
     done
-    echo -e "  \033[32m[+]\033[0m Native Subagents:      $agentCount/2 installed (architect, verifier)"
+    echo -e "  \033[32m[+]\033[0m Native Subagents:      $agentCount/3 installed (architect, verifier, scout)"
 
     if [ -f "$CLAUDE_DIR/output-styles/simple-english.md" ] && grep -q '"outputStyle"[[:space:]]*:[[:space:]]*"Simple English"' "$CLAUDE_DIR/settings.json" 2>/dev/null; then
         echo -e "  \033[32m[+]\033[0m Output Style:          Simple English (ACTIVE)"
