@@ -21,7 +21,7 @@ High-signal engineering discipline for Claude Code. Keep responses direct, verif
   - `scout` (Haiku): wide text, config, doc-path, or long-log sweeps across many files. Prefer LSP (`pyright-lsp`/`typescript-lsp`) or `/graphify` first for exact code-symbol jumps.
   - `verifier` (Sonnet): after edits, run tests, builds, linters, or typecheckers and report factual failures.
   - `architect` (main model): blast-radius and design analysis before multi-file changes.
-  - One-off helpers via the Agent tool: `model: "haiku"` for mechanical lookups, `model: "sonnet"` for routine coding or doc/web summaries. Never send nuanced doc reviews or past-decision homework to Haiku.
+  - One-off / `general-purpose` helpers via the Agent tool: default to `model: "sonnet"` (for branch/PR reviews, routine coding, or doc/web summaries) or `model: "haiku"` for mechanical lookups. Only run a subagent on Opus when deep subtle judgment is truly needed (max 1 Opus subagent at a time). Never send nuanced doc/code reviews or past-decision homework to Haiku.
   - Skip delegation for quick lookups (1–3 files or short commands)—doing it directly is cheaper. Give helpers a self-contained brief (they start with zero chat history), treat reports as leads to spot-check (not proof), and keep parallel helpers to 2–3 to avoid rate limits.
 
 ## Tooling & Environment
