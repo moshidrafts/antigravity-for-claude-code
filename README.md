@@ -323,15 +323,15 @@ Installed into `~/.claude/agents/` for isolated execution without polluting your
 | :--- | :--- | :--- | :--- |
 | **`architect`** | `inherit` (main model) | `plan` (Read-only: `Read`, `Grep`, `Glob`) | Maps callers, dependency graphs, and blast radius before complex edits without creating junk `.md` files. |
 | **`verifier`** | `sonnet` | `Read`, `Grep`, `Glob`, `Bash` | Runs test suites, linters, typecheckers, or builds in an isolated context and reports factual pass/fail evidence. |
-| **`scout`** | `haiku` | Read-only: `Read`, `Grep`, `Glob` | Fast, cheap wide searches (definitions, call sites, matching paths, long logs) so Opus quota and context stay clean. Results are leads to spot-check, not proof. |
+| **`scout`** | `haiku` | Read-only: `Read`, `Grep`, `Glob` | Fast, cheap wide sweeps (text, config, doc paths, long logs) so Opus quota and context stay clean. Prefer LSP or `/graphify` for exact symbol jumps; treat hits as leads, not proof. |
 
-The main chat (e.g. **Opus**) keeps planning, tricky debugging, and final decisions. The `Delegate by Model` rule in `CLAUDE.md` explicitly names these workers so Claude Desktop actually delegates to them instead of doing everything on Opus.
+The main chat (e.g. **Opus**) keeps planning, tricky debugging, and final decisions. The `Delegate by Model` rule in `CLAUDE.md` explicitly names these workers—and defaults one-off / `general-purpose` helpers (like branch/PR reviews) to **`sonnet`** while capping Opus subagents at **1 at a time**—so Claude Desktop delegates smartly instead of burning Opus quota on every helper.
 
 > [!NOTE]
 > **Realistic expectations for model-tiered subagents:**
-> - **Worth it for big/noisy output only:** Each subagent starts from a fresh context window, so for a quick single-file read, the main model doing it directly is cheaper.
-> - **Treat Haiku hits as leads, not proof:** Spot-check key findings from `scout` before building on them, and never send nuanced doc reviews or past-decision homework to Haiku.
-> - **Respect rate limits:** Sonnet and Haiku still count against usage limits (just more slowly). Keep parallel helpers to **2–3** at a time.
+> - **Worth it for big/noisy output only:** Each subagent starts from a fresh context window, so for quick lookups (1–3 files or short commands), the main model doing it directly is cheaper. Always give helpers a self-contained brief.
+> - **Treat Haiku hits as leads, not proof:** Spot-check key findings from `scout` before building on them, and never send nuanced doc/code reviews or past-decision homework to Haiku.
+> - **Respect rate limits:** Sonnet and Haiku still count against usage limits (just more slowly). Keep parallel helpers to **2–3** at a time, and run **max 1** Opus subagent when deep subtle judgment is truly needed.
 > - **No blanket env override:** Pinning `model:` per agent file + the `CLAUDE.md` rule beats setting a blanket `CLAUDE_CODE_SUBAGENT_MODEL` override (never force all subagents to Haiku).
 
 ---
