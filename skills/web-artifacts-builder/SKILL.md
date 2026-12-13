@@ -17,7 +17,7 @@ To build powerful frontend claude.ai artifacts, follow these steps:
 
 ## Design & Style Guidelines
 
-VERY IMPORTANT: To avoid what is often referred to as "AI slop", avoid using excessive centered layouts, purple gradients, uniform rounded corners, and Inter font.
+Avoid the default "AI slop" look: excessive centered layouts, purple gradients, uniform rounded corners, and the Inter font.
 
 ## Quick Start
 
