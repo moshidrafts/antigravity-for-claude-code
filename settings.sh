@@ -23,6 +23,7 @@ ALL_SKILLS=(
     "xlsx"
     "pdf"
     "docx"
+    "receiving-code-review"
 )
 
 declare -A SKILL_DESC
@@ -37,6 +38,7 @@ SKILL_DESC["web-artifacts-builder"]="Anthropic: React 18 + Tailwind + shadcn/ui 
 SKILL_DESC["xlsx"]="Anthropic: Native Excel spreadsheet creation, formulas & data"
 SKILL_DESC["pdf"]="Anthropic: PDF text/table extraction, page merging & OCR"
 SKILL_DESC["docx"]="Anthropic: Word document formatting, styling & template generator"
+SKILL_DESC["receiving-code-review"]="obra/superpowers: Verify review feedback against the code before applying or pushing back"
 
 toggle_skill() {
     local skill="$1"
@@ -131,6 +133,7 @@ BUNDLED SKILLS:
 11. xlsx: Excel spreadsheet creation, formulas, and data cleaning.
 12. pdf: PDF table extraction, page merging, and OCR.
 13. docx: Word document formatting, styling, and templates.
+14. receiving-code-review: Checks review feedback (from you, other agents, or PRs) against the code before applying it.
 ==========================================================================
 EOF
     read -r -p "Press Enter to return..." dummy || return 0
@@ -252,7 +255,7 @@ while true; do
     echo "  [U] Run Uninstaller"
     echo "  [0] Exit"
     echo "=========================================================================="
-    if ! read -r -p "Select option (0-13, ?, T, C, U): " opt; then
+    if ! read -r -p "Select option (0-14, ?, T, C, U): " opt; then
         exit 0
     fi
 
@@ -280,6 +283,7 @@ while true; do
         11) toggle_skill "xlsx" ;;
         12) toggle_skill "pdf" ;;
         13) toggle_skill "docx" ;;
+        14) toggle_skill "receiving-code-review" ;;
         \?) show_guide ;;
         t|T) run_diagnostics ;;
         c|C)

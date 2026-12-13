@@ -36,6 +36,7 @@ ALL_SKILLS=(
     "xlsx"
     "pdf"
     "docx"
+    "receiving-code-review"
 )
 
 echo "[1/5] Removing Antigravity skills, subagents, and catalog..."

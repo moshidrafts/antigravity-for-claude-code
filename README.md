@@ -113,6 +113,8 @@ Once installed, simply type **`agy-settings`** from **any terminal on your PC** 
       |-- Anthropic: PDF text/table extraction, page merging & OCR
   [13] docx                           [ ENABLED  ]
       |-- Anthropic: Word document formatting, styling & template generator
+  [14] receiving-code-review          [ ENABLED  ]
+      |-- obra/superpowers: Verify review feedback against the code before applying or pushing back
 
  ------------------------------------------------------------------------
  ACTIONS:
@@ -145,9 +147,9 @@ Here is the complete breakdown of every optimization, companion tool, bundled sk
 
 ---
 
-### ⚡ Interactive Command Center (12 Native Skills & 3 Subagents)
+### ⚡ Interactive Command Center (13 Native Skills & 3 Subagents)
 
-All **12 native skills** are installed into `~/.claude/skills/` (toggled via `agy-settings`), and **3 native subagents** (`architect`, `verifier`, `scout`) are installed into `~/.claude/agents/` so Claude Code v2.1+ can delegate wide searches, dependency analysis, and test verification in isolated context windows.
+All **13 native skills** are installed into `~/.claude/skills/` (toggled via `agy-settings`), and **3 native subagents** (`architect`, `verifier`, `scout`) are installed into `~/.claude/agents/` so Claude Code v2.1+ can delegate wide searches, dependency analysis, and test verification in isolated context windows.
 
 > [!TIP]
 > **Click any slash command below to interactively expand its triggers, behavioral impact, and token savings!**
@@ -311,6 +313,16 @@ All **12 native skills** are installed into `~/.claude/skills/` (toggled via `ag
 * **Source**: Official Anthropic
 * **The Problem It Solves**: Unformatted raw text dumped into a blank Word doc.
 * **Under The Hood**: Formats Word documents with custom typography hierarchies, automated tables of contents, callout boxes, headers/footers, and corporate styling standards.
+</details>
+
+<details>
+<summary><b>/receiving-code-review</b> — Verify Feedback Before Applying It <i>(Trigger: review feedback or /receiving-code-review)</i></summary>
+<br>
+
+* **Trigger**: Any review feedback or list of suggested changes - from you, another AI agent (Antigravity, another Claude session, a subagent), a PR reviewer, or a pasted report.
+* **Source**: Adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT)
+* **The Problem It Solves**: Agents agreeing with every review point ("You're absolutely right!") and applying wrong or context-free suggestions.
+* **Under The Hood**: Checks each point against the real code, config, and git history; applies, pushes back with evidence, or asks; never undoes intentional work or the user's past decisions without raising it first.
 </details>
 
 ---

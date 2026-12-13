@@ -45,7 +45,8 @@ $skillsToRemove = @(
     "web-artifacts-builder",
     "xlsx",
     "pdf",
-    "docx"
+    "docx",
+    "receiving-code-review"
 )
 
 $agentsToRemove = @("architect.md", "verifier.md", "scout.md")

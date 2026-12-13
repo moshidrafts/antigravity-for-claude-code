@@ -29,7 +29,8 @@ $allSkillNames = @(
     "web-artifacts-builder",
     "xlsx",
     "pdf",
-    "docx"
+    "docx",
+    "receiving-code-review"
 )
 
 $skillSubtitles = @{
@@ -44,6 +45,7 @@ $skillSubtitles = @{
     "xlsx"                           = "Anthropic: Native Excel spreadsheet creation, formulas & data"
     "pdf"                            = "Anthropic: PDF text/table extraction, page merging & OCR"
     "docx"                           = "Anthropic: Word document formatting, styling & template generator"
+    "receiving-code-review"          = "obra/superpowers: Verify review feedback against the code before applying or pushing back"
 }
 
 function Wait-KeyPress {
@@ -181,7 +183,8 @@ function Toggle-Skill($name, $cfg) {
     if ($cfg.skills -and ($cfg.skills.PSObject.Properties[$name])) {
         $current = [bool]$cfg.skills.$name
     }
-    $cfg.skills.$name = (-not $current)
+    # Add-Member -Force also works for skills missing from older config files
+    $cfg.skills | Add-Member -NotePropertyName $name -NotePropertyValue (-not $current) -Force
     Sync-SkillsToConfig $cfg
     Save-Config $cfg
 }
@@ -281,6 +284,9 @@ BUNDLED SKILLS DIRECTORY:
 
 13. docx: Official Anthropic skill to create and edit professional Word (.docx)
     documents with custom headings, styles, and tables of contents.
+
+14. receiving-code-review: Checks review feedback (from you, other AI agents, or PR
+    reviewers) against the real code before applying it, and pushes back with evidence.
 ==========================================================================
 "@ -ForegroundColor Gray
     Write-Host "`nPress any key to return to settings..." -ForegroundColor Yellow
@@ -491,7 +497,7 @@ while ($true) {
     Write-Host "  [0] Exit Settings" -ForegroundColor Gray
     Write-Host "==========================================================================" -ForegroundColor Cyan
 
-    Write-Host -NoNewline "`nSelect an option to toggle (0-13, ?, T, C, U): "
+    Write-Host -NoNewline "`nSelect an option to toggle (0-14, ?, T, C, U): "
     $rawChoice = Read-Host
     if ($rawChoice -eq $null) {
         break
@@ -515,6 +521,7 @@ while ($true) {
         "11" { Toggle-Skill "xlsx" $cfg }
         "12" { Toggle-Skill "pdf" $cfg }
         "13" { Toggle-Skill "docx" $cfg }
+        "14" { Toggle-Skill "receiving-code-review" $cfg }
         "?"  { Show-FeatureGuide }
         "T"  { Run-Diagnostics }
         "C"  { Copy-CustomInstructions }

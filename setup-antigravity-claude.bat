@@ -49,7 +49,7 @@ New-Item -ItemType Directory -Force -Path $catalogDir | Out-Null
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 
 # 2. Deploy Skills, Catalog, Subagents & Output Styles (clean up retired legacy skills on upgrade)
-Write-Host "`n[1/6] Deploying 12 skills, 3 subagents, and Simple English style to $claudeDir..." -ForegroundColor Yellow -NoNewline
+Write-Host "`n[1/6] Deploying 13 skills, 3 subagents, and Simple English style to $claudeDir..." -ForegroundColor Yellow -NoNewline
 $disabledDir = Join-Path $claudeDir "skills-disabled"
 foreach ($legacySkill in @("antigravity", "antigravity-planner", "neural-context")) {
     foreach ($base in @($skillsDir, $catalogDir, $disabledDir)) {
@@ -241,6 +241,7 @@ if (-not (Test-Path $configFile)) {
             "xlsx" = $true
             "pdf" = $true
             "docx" = $true
+            "receiving-code-review" = $true
         }
     }
     [System.IO.File]::WriteAllText($configFile, ($cfg | ConvertTo-Json -Depth 5), $utf8NoBom)
@@ -361,7 +362,7 @@ Write-Host "  5. Start coding in Claude Desktop's Code tab (or run 'claude' in y
 Write-Host "`n==========================================================================" -ForegroundColor Cyan
 Write-Host "                    3. SETTINGS & GLOBAL COMMAND                          " -ForegroundColor Cyan
 Write-Host "==========================================================================" -ForegroundColor Cyan
-Write-Host "  * All 12 skills, 3 subagents, and 1-hour caching are ENABLED by default." -ForegroundColor Green
+Write-Host "  * All 13 skills, 3 subagents, and 1-hour caching are ENABLED by default." -ForegroundColor Green
 Write-Host "  * You can now run 'agy-settings' from ANY terminal on your computer!" -ForegroundColor Yellow
 Write-Host "  * Or run 'settings.bat' right here in this folder." -ForegroundColor Gray
 Write-Host "==========================================================================" -ForegroundColor Cyan
