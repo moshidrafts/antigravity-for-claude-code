@@ -76,6 +76,9 @@ _PRICING: dict[str, dict[str, float]] = {
     # `claude-opus-5` is a bare-major key (pre-provisioned, v1.44.0): assumed
     # same new tier, and as a prefix it catches every 5.x minor + `[1m]` + date
     # suffix in one entry. Review the rate if Anthropic re-tiers at Opus 5.0.
+    # Opus 5.5 (snapshot 2026-12-14): cheaper $4/$20 tier, cache reads 0.05x ($0.20).
+    # Listed BEFORE the bare-major `claude-opus-5` so the prefix sweep lands here.
+    "claude-opus-5-5":           {"input":  4.00, "output": 20.00, "cache_read": 0.20,  "cache_write":  5.00, "cache_write_1h":  8.00},
     "claude-opus-5":             {"input":  5.00, "output": 25.00, "cache_read": 0.50,  "cache_write":  6.25, "cache_write_1h": 10.00},
     "claude-opus-4-9":           {"input":  5.00, "output": 25.00, "cache_read": 0.50,  "cache_write":  6.25, "cache_write_1h": 10.00},
     "claude-opus-4-8":           {"input":  5.00, "output": 25.00, "cache_read": 0.50,  "cache_write":  6.25, "cache_write_1h": 10.00},
@@ -98,7 +101,11 @@ _PRICING: dict[str, dict[str, float]] = {
     # `claude-sonnet-5` bare-major key (pre-provisioned, v1.44.0): Sonnet has
     # held one rate tier across all minors, so a bare major catching every 5.x
     # variant is safe (same reasoning as the bare `claude-sonnet-4` below).
-    "claude-sonnet-5":           {"input":  3.00, "output": 15.00, "cache_read": 0.30,  "cache_write":  3.75, "cache_write_1h":  6.00},
+    # Sonnet 5.5 (snapshot 2026-12-14): $2/$10, cache reads 0.05x ($0.10).
+    "claude-sonnet-5-5":         {"input":  2.00, "output": 10.00, "cache_read": 0.10,  "cache_write":  2.50, "cache_write_1h":  4.00},
+    # Sonnet 5: the $2/$10 introductory price became the standard price; the
+    # planned 2026-09-01 rise to $3/$15 did not happen (pricing page, 2026-12-14).
+    "claude-sonnet-5":           {"input":  2.00, "output": 10.00, "cache_read": 0.20,  "cache_write":  2.50, "cache_write_1h":  4.00},
     "claude-sonnet-4-9":         {"input":  3.00, "output": 15.00, "cache_read": 0.30,  "cache_write":  3.75, "cache_write_1h":  6.00},
     "claude-sonnet-4-8":         {"input":  3.00, "output": 15.00, "cache_read": 0.30,  "cache_write":  3.75, "cache_write_1h":  6.00},
     "claude-sonnet-4-7":         {"input":  3.00, "output": 15.00, "cache_read": 0.30,  "cache_write":  3.75, "cache_write_1h":  6.00},
@@ -110,6 +117,9 @@ _PRICING: dict[str, dict[str, float]] = {
     # --- Haiku 4.5 (own tier: $1 input / $5 output) ---
     # `claude-haiku-5` bare-major key (pre-provisioned, v1.44.0): assumed same
     # Haiku tier; as a prefix it catches every 5.x minor + `[1m]` + date suffix.
+    # Haiku 5.5 (snapshot 2026-12-14): prompts up to 100K tokens. Prompts over
+    # 100K are billed at the higher `_PRICING_LONG_PROMPT` tier below, per turn.
+    "claude-haiku-5-5":          {"input":  0.10, "output":  0.50, "cache_read": 0.01,  "cache_write":  0.125, "cache_write_1h":  0.20},
     "claude-haiku-5":            {"input":  1.00, "output":  5.00, "cache_read": 0.10,  "cache_write":  1.25, "cache_write_1h":  2.00},
     "claude-haiku-4-9":          {"input":  1.00, "output":  5.00, "cache_read": 0.10,  "cache_write":  1.25, "cache_write_1h":  2.00},
     "claude-haiku-4-8":          {"input":  1.00, "output":  5.00, "cache_read": 0.10,  "cache_write":  1.25, "cache_write_1h":  2.00},
@@ -134,6 +144,8 @@ _PRICING: dict[str, dict[str, float]] = {
     # the bare-major `claude-fable-5` so the prefix sweep lands here for the
     # `[1m]` / date-suffixed forms instead of on the $1.00 Fable 5 read rate.
     # Claude Code stamps `message.model` as `claude-fable-5-1` (no `[1m]`).
+    # Fable 5.2 (snapshot 2026-12-14): $8/$40, cache reads 0.025x ($0.20).
+    "claude-fable-5-2":          {"input":  8.00, "output": 40.00, "cache_read": 0.20,  "cache_write": 10.00, "cache_write_1h": 16.00},
     "claude-fable-5-1":          {"input": 10.00, "output": 50.00, "cache_read": 0.25,  "cache_write": 12.50, "cache_write_1h": 20.00},
     "claude-fable-5":            {"input": 10.00, "output": 50.00, "cache_read": 1.00,  "cache_write": 12.50, "cache_write_1h": 20.00},
     # --- Non-Anthropic models (OpenRouter rates, 2026-04-25; no prompt caching
@@ -233,14 +245,9 @@ _SYNTHETIC_MODEL = "<synthetic>"
 # intro-window Sonnet 5 turn at the standard rate would introduce.
 # Source: https://www.anthropic.com/news/claude-sonnet-5
 _PRICING_SCHEDULES: dict[str, list[dict]] = {
-    "claude-sonnet-5": [
-        {
-            "from":  None,                 # open start (model did not exist earlier)
-            "until": _date(2026, 9, 1),    # first standard-rate day, UTC (exclusive)
-            "rates": {"input":  2.00, "output": 10.00, "cache_read": 0.20,
-                      "cache_write":  2.50, "cache_write_1h":  4.00},
-        },
-    ],
+    # (empty) The Sonnet 5 introductory window was removed 2026-12-14: its $2/$10
+    # rate became the standard price, now in the flat `_PRICING` table, and the
+    # `claude-sonnet-5` prefix would otherwise also catch `claude-sonnet-5-5`.
 }
 
 # Fast-mode (research preview) premium multipliers. Source: Anthropic pricing
@@ -251,7 +258,31 @@ _PRICING_SCHEDULES: dict[str, list[dict]] = {
 # exact (not an approximation). Keyed by model-id prefix; `[1m]` and date
 # suffixes resolve via the prefix sweep in `_fast_multiplier_for`. Models absent
 # here → 1.0 (no premium is ever invented for an unmapped model).
+# Long-prompt price tiers (snapshot 2026-12-14). A turn whose prompt (input +
+# cache reads + cache writes) is OVER `threshold` tokens is billed entirely at
+# `rates`, even when part of the prompt is a cache hit. Only Haiku 5.5 has one.
+_PRICING_LONG_PROMPT: dict[str, dict] = {
+    "claude-haiku-5-5": {"threshold": 100_000,
+                         "rates": {"input": 0.50, "output": 2.50, "cache_read": 0.05,
+                                   "cache_write": 0.625, "cache_write_1h": 1.00}},
+}
+
+
+def _long_prompt_rates(model: str, prompt_tokens: int, base: dict) -> dict:
+    """Return the long-prompt tier rates when `prompt_tokens` exceeds the
+    model's threshold, else `base`. Matches exact keys or prefixes (so `[1m]`
+    and date-suffixed IDs inherit the tier)."""
+    m = (model or "").lower()
+    for key, tier in _PRICING_LONG_PROMPT.items():
+        if m == key or m.startswith(key):
+            return tier["rates"] if prompt_tokens > tier["threshold"] else base
+    return base
+
+
 _FAST_MODE_MULTIPLIERS: dict[str, float] = {
+    "claude-opus-5-5": 2.0,   # fast $8/$40   vs standard $4/$20
+    "claude-opus-5":   2.0,   # fast $10/$50  vs standard $5/$25 (research preview)
+    "claude-fable-5-2": 2.0,  # fast $16/$80  vs standard $8/$40
     "claude-opus-4-8": 2.0,   # fast $10/$50  vs standard $5/$25
     "claude-opus-4-7": 6.0,   # fast $30/$150 vs standard $5/$25
     "claude-opus-4-6": 6.0,   # fast $30/$150 vs standard $5/$25

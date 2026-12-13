@@ -1,6 +1,6 @@
 # Claude Model Pricing Reference
 
-Prices in **USD per million tokens**. Snapshot: **2026-04-18**.
+Prices in **USD per million tokens**. Snapshot: **2026-12-14** (Claude 5.x rows).
 Source: https://platform.claude.com/docs/en/about-claude/pricing
 
 Anthropic bills **two cache-write tiers**:
@@ -21,6 +21,13 @@ of TTL.
 
 | Model ID                    | Alias      | Input | Output | Cache read | 5m Cache write | 1h Cache write |
 |-----------------------------|------------|-------|--------|------------|----------------|----------------|
+| `claude-opus-5-5`           | opus-5-5   |  4.00 |  20.00 |       0.20 |           5.00 |           8.00 |
+| `claude-opus-5`             | opus-5     |  5.00 |  25.00 |       0.50 |           6.25 |          10.00 |
+| `claude-sonnet-5-5`         | sonnet-5-5 |  2.00 |  10.00 |       0.10 |           2.50 |           4.00 |
+| `claude-sonnet-5`           | sonnet-5   |  2.00 |  10.00 |       0.20 |           2.50 |           4.00 |
+| `claude-haiku-5-5` (≤100K ‡) | haiku-5-5 |  0.10 |   0.50 |       0.01 |          0.125 |           0.20 |
+| `claude-haiku-5-5` (>100K ‡) | haiku-5-5 |  0.50 |   2.50 |       0.05 |          0.625 |           1.00 |
+| `claude-fable-5-2`          | fable-5-2  |  8.00 |  40.00 |       0.20 |          10.00 |          16.00 |
 | `claude-opus-4-8`           | opus-4-8   |  5.00 |  25.00 |       0.50 |           6.25 |          10.00 |
 | `claude-opus-4-7`           | opus-4-7   |  5.00 |  25.00 |       0.50 |           6.25 |          10.00 |
 | `claude-opus-4-6`           | opus-4-6   |  5.00 |  25.00 |       0.50 |           6.25 |          10.00 |
@@ -32,8 +39,6 @@ of TTL.
 | `claude-haiku-4-5`          | haiku-4-5  |  1.00 |   5.00 |       0.10 |           1.25 |           2.00 |
 | `claude-fable-5-1`          | fable-5-1  | 10.00 |  50.00 |       0.25 |          12.50 |          20.00 |
 | `claude-fable-5`            | fable-5    | 10.00 |  50.00 |       1.00 |          12.50 |          20.00 |
-| `claude-sonnet-5` (intro †) | sonnet-5   |  2.00 |  10.00 |       0.20 |           2.50 |           4.00 |
-| `claude-sonnet-5` (std †)   | sonnet-5   |  3.00 |  15.00 |       0.30 |           3.75 |           6.00 |
 
 > **Important — pricing tier change at Opus 4.5**: Opus 4.5 / 4.6 / 4.7 / 4.8
 > moved to a new cheaper tier ($5 input / $25 output). Opus 4 and 4.1 retain the
@@ -65,6 +70,17 @@ of TTL.
 > Claude Code stamps `message.model` as bare `claude-fable-5-1`, and the Fable
 > family's **default** context window is 1M (no `[1m]` tag), which the
 > session-health context-pressure signal now honours.
+>
+> **‡ Haiku 5.5 long-prompt tier (2026-12-14)**: a turn whose prompt (input +
+> cache reads + cache writes) is over 100,000 tokens is billed entirely at the
+> >100K row, even when part of it is a cache hit (`_PRICING_LONG_PROMPT` +
+> `_long_prompt_rates` in `session-metrics.py`, applied in `_cost` / `_no_cache_cost`).
+> Cache reads are 0.05x base on Opus 5.5 / Sonnet 5.5 and 0.025x on Fable 5.1 / 5.2.
+> Fast mode: Opus 5.5 $8/$40, Opus 5 $10/$50, Fable 5.2 $16/$80 (all 2x standard).
+>
+> **† SUPERSEDED 2026-12-14**: Anthropic made the $2/$10 Sonnet 5 price standard and
+> the planned 2026-09-01 rise to $3/$15 did not happen, so the date window below was
+> removed (`_PRICING_SCHEDULES` is now empty). Kept for history:
 >
 > **† Sonnet 5 introductory pricing (date-effective, v1.84.0)**: `claude-sonnet-5`
 > shipped at an **introductory** $2/$10 (input/output) rate **through 2026-08-31**,

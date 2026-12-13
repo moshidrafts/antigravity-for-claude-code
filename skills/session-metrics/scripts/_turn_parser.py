@@ -690,6 +690,9 @@ def _cost(u: dict, model: str, ts: str | None = None) -> float:
     pricing_date = _effective_date(ts)
     r = _sm()._pricing_for_at(model, pricing_date)
     tokens_5m, tokens_1h = _cache_write_split(u)
+    r = _sm()._long_prompt_rates(model, (u.get("input_tokens") or 0)
+                                 + (u.get("cache_read_input_tokens") or 0)
+                                 + tokens_5m + tokens_1h, r)
     # ``… or 0`` (not ``.get(k, 0)``) so an explicit ``"input_tokens": null`` in a
     # hand-edited / truncated transcript collapses to 0 instead of propagating
     # ``None`` into ``None * rate`` (TypeError). The default in ``.get(k, 0)`` only
@@ -784,6 +787,9 @@ def _no_cache_cost(u: dict, model: str, ts: str | None = None) -> float:
     # would silently undercount if Anthropic ever stops populating it while
     # keeping the nested ``cache_creation.ephemeral_*`` fields.
     cw_5m, cw_1h = _cache_write_split(u)
+    r = _sm()._long_prompt_rates(model, (u.get("input_tokens") or 0)
+                                 + (u.get("cache_read_input_tokens") or 0)
+                                 + cw_5m + cw_1h, r)
     # ``… or 0`` guards present-but-null token fields — see the matching note in
     # ``_cost``; parity matters so the savings delta stays correct.
     total_input = (
