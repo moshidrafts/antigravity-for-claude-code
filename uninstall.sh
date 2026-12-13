@@ -102,7 +102,7 @@ if isinstance(data, dict):
         if kept: hooks["PreToolUse"] = kept
         else: hooks.pop("PreToolUse", None)
         if not hooks: data.pop("hooks", None)
-    with open(p, "w", encoding="utf-8") as f: json.dump(data, f, indent=2)
+    with open(p, "w", encoding="utf-8") as f: json.dump(data, f, indent=2, ensure_ascii=False)
 ' 2>/dev/null || true
 fi
 

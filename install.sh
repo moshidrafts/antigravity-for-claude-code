@@ -125,7 +125,7 @@ if isinstance(hooks, dict) and isinstance(hooks.get("PreToolUse"), list):
     if kept: hooks["PreToolUse"] = kept
     else: hooks.pop("PreToolUse", None)
     if not hooks: data.pop("hooks", None)
-with open(p, "w", encoding="utf-8") as f: json.dump(data, f, indent=2)
+with open(p, "w", encoding="utf-8") as f: json.dump(data, f, indent=2, ensure_ascii=False)
 ' 2>/dev/null || true
 fi
 echo "[DONE]"
@@ -200,7 +200,7 @@ echo "==========================================================================
 echo "+------------------------------------------------------------------------+"
 echo "|  * PLAIN ENGLISH + SIMPLIFY WORDING, NOT THINKING                      |"
 echo "|  * DO YOUR HOMEWORK & THINK BIG PICTURE (Multi-source + alternatives)  |"
-echo "|  * SANITY-CHECK & PLAN ONLY WHILE THINKING (No premature edits)        |"
+echo "|  * SANITY-CHECK & PLAN BEFORE ACTING (No premature edits)              |"
 echo "|  * VERIFY BEFORE COMPLETION & TARGETED DIFFS / CLEAN ARTIFACTS         |"
 echo "+------------------------------------------------------------------------+"
 

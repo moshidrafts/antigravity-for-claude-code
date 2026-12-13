@@ -338,7 +338,7 @@ Write-Host @"
 |                                                                        |
 |  * PLAIN ENGLISH + SIMPLIFY WORDING, NOT THINKING                      |
 |  * DO YOUR HOMEWORK & THINK BIG PICTURE (Multi-source + alternatives)  |
-|  * SANITY-CHECK & PLAN ONLY WHILE THINKING (No premature edits)        |
+|  * SANITY-CHECK & PLAN BEFORE ACTING (No premature edits)              |
 |  * VERIFY BEFORE COMPLETION & TARGETED DIFFS / CLEAN ARTIFACTS         |
 |                                                                        |
 +------------------------------------------------------------------------+
