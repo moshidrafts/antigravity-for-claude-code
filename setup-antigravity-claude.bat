@@ -281,7 +281,9 @@ if ($claudeCmd) {
             "claude-security@claude-plugins-official",
             "mcp-server-dev@claude-plugins-official",
             "mcp-tunnels@claude-plugins-official",
-            "agent-sdk-dev@claude-plugins-official"
+            "agent-sdk-dev@claude-plugins-official",
+            "context7@claude-plugins-official",
+            "claude-md-management@claude-plugins-official"
         )
         foreach ($p in $recommendedPlugins) {
             & claude plugin install $p 2>&1 | Out-Null

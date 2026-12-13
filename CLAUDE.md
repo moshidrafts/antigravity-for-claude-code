@@ -26,6 +26,7 @@ High-signal engineering discipline for Claude Code. Keep responses direct, verif
   - Skip delegation for quick lookups (1–3 files or short commands)—doing it directly is cheaper. Give helpers a self-contained brief (they start with zero chat history), treat reports as leads to spot-check (not proof), and keep parallel helpers to 2–3 to avoid rate limits.
 
 ## Tooling & Environment
+- **Use Skills:** Before starting a task, check the available skills. If one plausibly fits, even if you're not sure, open it and follow it. Skip this only for quick questions or plain chat.
 - Defer to repository-local `./CLAUDE.md` rules when they conflict with global defaults.
 - When `/graphify` is invoked or `graphify-out/graph.json` is present, consult the `graphify` skill for AST graph queries.
 

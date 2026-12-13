@@ -338,12 +338,12 @@ The main chat (e.g. **Opus**) keeps planning, tricky debugging, and final decisi
 
 ---
 
-### 🚀 Vetted Developer Plugins & Compiler LSPs (10 Tools)
+### 🚀 Vetted Developer Plugins & Compiler LSPs (12 Tools)
 
-Unlike third-party plugin packs that inject thousands of always-on tokens into every prompt and spam your slash (`/`) autocomplete menu with noisy colon-prefixed commands, the suite automatically provisions 10 vetted, clean developer tools:
+Unlike third-party plugin packs that inject thousands of always-on tokens into every prompt and spam your slash (`/`) autocomplete menu with noisy colon-prefixed commands, the suite automatically provisions 12 vetted, clean developer tools:
 
 <details>
-<summary><b>Click to view the 10 Vetted Developer Plugins & LSPs</b></summary>
+<summary><b>Click to view the 12 Vetted Developer Plugins & LSPs</b></summary>
 <br>
 
 | Plugin | Purpose & Command | Overhead |
@@ -358,6 +358,8 @@ Unlike third-party plugin packs that inject thousands of always-on tokens into e
 | **`mcp-server-dev`** | Scaffolding, resource schemas, and tool design patterns for Model Context Protocol servers via `/build-mcp-server`. | Minimal |
 | **`mcp-tunnels`** | Secure Docker MCP tunneling utility via `/create-docker-mcp-tunnel`. | Minimal |
 | **`agent-sdk-dev`** | Verification tools and app generator via `/new-sdk-app` for Anthropic Agent SDK. | Minimal |
+| **`context7`** | Up-to-date, version-specific library and API docs on demand, so Claude checks instead of guessing. Sends the library name and question to context7.com (works without an account; an API key raises rate limits). | Tool schemas only (remote MCP) |
+| **`claude-md-management`** | Anthropic's CLAUDE.md auditor (`claude-md-improver`) and `/revise-claude-md` to save session learnings into CLAUDE.md. | ~180 tokens |
 </details>
 
 ---

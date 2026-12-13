@@ -148,7 +148,7 @@ echo "[DONE]"
 # 5. Register Vetted Developer Plugins & Compiler LSPs if claude is present
 if command -v claude >/dev/null 2>&1; then
     echo "[5/6] Registering Vetted Developer Plugins & Compiler LSPs..."
-    for p in pyright-lsp@claude-plugins-official typescript-lsp@claude-plugins-official code-review@claude-plugins-official code-simplifier@claude-plugins-official commit-commands@claude-plugins-official skill-creator@claude-plugins-official claude-security@claude-plugins-official mcp-server-dev@claude-plugins-official mcp-tunnels@claude-plugins-official agent-sdk-dev@claude-plugins-official; do
+    for p in pyright-lsp@claude-plugins-official typescript-lsp@claude-plugins-official code-review@claude-plugins-official code-simplifier@claude-plugins-official commit-commands@claude-plugins-official skill-creator@claude-plugins-official claude-security@claude-plugins-official mcp-server-dev@claude-plugins-official mcp-tunnels@claude-plugins-official agent-sdk-dev@claude-plugins-official context7@claude-plugins-official claude-md-management@claude-plugins-official; do
         claude plugin install "$p" >/dev/null 2>&1 || true
     done
     echo "  -> Vetted developer plugins & compiler LSPs configured (clean, zero colon spam)."

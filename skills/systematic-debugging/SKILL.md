@@ -29,7 +29,7 @@ Use for ANY technical issue:
 
 ## The Four Phases
 
-Work through the phases in order.
+Work through the phases in order. A bug that looks simple, or a rush to fix it, is a reason to follow these phases, not to skip them.
 
 ### Phase 1: Root Cause Investigation
 
