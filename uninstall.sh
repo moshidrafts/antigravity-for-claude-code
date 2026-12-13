@@ -91,6 +91,10 @@ if isinstance(data, dict):
         data.pop("outputStyle", None)
     if data.get("advisorModel") == "fable":
         data.pop("advisorModel", None)
+    env = data.get("env")
+    if isinstance(env, dict) and env.get("CLAUDE_CODE_SUBAGENT_MODEL") == "sonnet":
+        env.pop("CLAUDE_CODE_SUBAGENT_MODEL", None)
+        if not env: data.pop("env", None)
     hooks = data.get("hooks")
     if isinstance(hooks, dict) and isinstance(hooks.get("PreToolUse"), list):
         kept = [e for e in hooks["PreToolUse"] if not any("rtk hook claude" in str(h.get("command", "")) for h in (e.get("hooks") or []))]

@@ -185,8 +185,13 @@ run_diagnostics() {
     if [ -f "$CLAUDE_DIR/output-styles/simple-english.md" ] && grep -q '"outputStyle"[[:space:]]*:[[:space:]]*"Simple English"' "$CLAUDE_DIR/settings.json" 2>/dev/null; then
         echo -e "  \033[32m[+]\033[0m Output Style:          Simple English (ACTIVE)"
     fi
+    if grep -q '"CLAUDE_CODE_SUBAGENT_MODEL"' "$CLAUDE_DIR/settings.json" 2>/dev/null; then
+        echo -e "  \033[32m[+]\033[0m Subagent Default:      Set via CLAUDE_CODE_SUBAGENT_MODEL"
+    else
+        echo -e "  \033[90m[!]\033[0m Subagent Default:      main model (CLAUDE_CODE_SUBAGENT_MODEL not set)"
+    fi
     if grep -q '"advisorModel"' "$CLAUDE_DIR/settings.json" 2>/dev/null; then
-        echo -e "  \033[32m[+]\033[0m Advisor Model:         Configured in settings.json"
+        echo -e "  \033[33m[i]\033[0m Advisor Model:         Configured (extra usage on every advisor call)"
     fi
 
     if command -v claude >/dev/null 2>&1; then

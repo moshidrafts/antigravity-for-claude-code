@@ -14,7 +14,7 @@
 | Standard Claude Experience ❌ | With Antigravity Protocol ✅ |
 | :--- | :--- |
 | **Conversational Fluff:** Starts with *"Sure, I'd be happy to help!"* and ends with *"Hope this helps!"*. | **Simple English + Zero Fluff:** Plain everyday language (via custom `Simple English` output style) with zero corporate filler. |
-| **Repo Clutter & Conflicting Rules:** Legacy directives dump leftover `.md` files and fight native Plan Mode. | **Native v2.1 Alignment:** Works cleanly with `Shift+Tab` `/plan`, `autoMode`, `advisorModel` (`fable`), `Compact instructions`, and built-in Auto-Memory. |
+| **Repo Clutter & Conflicting Rules:** Legacy directives dump leftover `.md` files and fight native Plan Mode. | **Native v2.1 Alignment:** Works cleanly with `Shift+Tab` `/plan`, `autoMode`, `CLAUDE_CODE_SUBAGENT_MODEL` (`sonnet`), `Compact instructions`, and built-in Auto-Memory. |
 | **Silent Breakages:** Modifies connected functions without checking callers or running tests. | **Model-Tiered Subagents:** Delegates wide searches to `scout` (Haiku), blast-radius checks to `architect` (main model), and test/build checks to `verifier` (Sonnet). |
 | **Shallow Guessing:** Skips prior notes/docs, agrees blindly, and stops at one quick search. | **Homework & Sanity-Checks:** Checks docs/code/history first, compares 2–4 real options + alternatives, and pushes back when flawed. |
 | **Blind Grepping:** Burns tokens reading files line-by-line across large repositories. | **AST Knowledge Graphs:** Pre-maps code symbols and relationships via Tree-sitter (`graphify`). |
@@ -34,7 +34,7 @@
    - Deploys **3 native subagents** (`architect`, `verifier`, `scout`) to `~/.claude/agents/` and the **Simple English** output style to `~/.claude/output-styles/`.
    - Injects the lean global `CLAUDE.md` operating directive (with safe prompt & `.bak` backup if customized).
    - Registers the global **`agy-settings`** CLI command in your PATH.
-   - Configures native `settings.json` defaults: **1-Hour Prompt Caching** (`"promptCacheTtl": "1h"`, `"subagentPromptCacheTtl": "1h"` + `ENABLE_PROMPT_CACHING_1H=1`), **`Simple English`** output style, **`advisorModel: "fable"`**, Desktop notifications, and community marketplaces.
+   - Configures native `settings.json` defaults: **1-Hour Prompt Caching** (`"promptCacheTtl": "1h"`, `"subagentPromptCacheTtl": "1h"` + `ENABLE_PROMPT_CACHING_1H=1`), **`Simple English`** output style, **`env.CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"`** (unnamed helpers and workflow agents default to Sonnet; agent files still win), Desktop notifications, and community marketplaces.
    - Links **Graphify AST Graph** (`graphify.exe`) into your PATH if Python is present.
    - Copies Custom Instructions to your clipboard for Claude Desktop/Web!
 4. Open **Claude Desktop** $\rightarrow$ **Settings** $\rightarrow$ **Custom Instructions** and press <kbd>Ctrl</kbd> + <kbd>V</kbd>, then code right in **Claude Desktop's Code tab** (or run `claude` in your terminal).
@@ -125,7 +125,7 @@ Once installed, simply type **`agy-settings`** from **any terminal on your PC** 
 ```
 
 - **Everything is ENABLED by default** for maximum power.
-- **1-Click Diagnostics `[T]`**: Instantly verifies that your Claude CLI, prompt caching environment, `Simple English` output style, `advisorModel`, Graphify binary, subagents, and skills are active.
+- **1-Click Diagnostics `[T]`**: Instantly verifies that your Claude CLI, prompt caching environment, `Simple English` output style, subagent default model, Graphify binary, subagents, and skills are active.
 - **In-Depth Guide `[?]`**: Press `?` inside the menu to read an explanation of every feature without leaving the terminal.
 - **Zero-Dependency Toggling**: Uses a self-contained `~/.claude/skills-catalog/`, so you can toggle skills anytime even if you delete the cloned repo folder.
 - State is saved persistently in `~/.claude/antigravity.json`.
@@ -332,7 +332,9 @@ The main chat (e.g. **Opus**) keeps planning, tricky debugging, and final decisi
 > - **Worth it for big/noisy output only:** Each subagent starts from a fresh context window, so for quick lookups (1–3 files or short commands), the main model doing it directly is cheaper. Always give helpers a self-contained brief.
 > - **Treat Haiku hits as leads, not proof:** Spot-check key findings from `scout` before building on them, and never send nuanced doc/code reviews or past-decision homework to Haiku.
 > - **Respect rate limits:** Sonnet and Haiku still count against usage limits (just more slowly). Keep parallel helpers to **2–3** at a time, and run **max 1** Opus subagent when deep subtle judgment is truly needed.
-> - **No blanket env override:** Pinning `model:` per agent file + the `CLAUDE.md` rule beats setting a blanket `CLAUDE_CODE_SUBAGENT_MODEL` override (never force all subagents to Haiku).
+> - **Sonnet fallback, not a force:** The installer sets `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` (without `_FORCE`). It only fills in helpers and workflow agents that have no model named, so `architect` (`inherit`), `verifier` (`sonnet`) and `scout` (`haiku`) keep their own models. If your main chat runs on Haiku, remove it so unnamed helpers don't move up to Sonnet.
+> - **No advisor by default:** The old `advisorModel: "fable"` default is removed on install, because every advisor call re-reads the whole chat uncached. It pays off most with a cheaper main model (e.g. Sonnet + Opus advisor); turn it on yourself with `/advisor <model>` if you want it.
+> - **Effort:** On Opus 5.5, `medium` is the recommended daily level; switch to `high` only for hard bugs.
 
 ---
 

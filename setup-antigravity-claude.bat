@@ -143,7 +143,7 @@ if (Test-Path $claudeMdDest) {
     Write-Host "  -> Global CLAUDE.md deployed successfully." -ForegroundColor Green
 }
 
-# 4. Prompt Caching, Output Style, Advisor & Native Settings
+# 4. Prompt Caching, Output Style, Subagent Model & Native Settings
 Write-Host "[3/6] Configuring 1h caching, Simple English style & native settings..." -ForegroundColor Yellow -NoNewline
 [System.Environment]::SetEnvironmentVariable('ENABLE_PROMPT_CACHING_1H', '1', 'User')
 $env:ENABLE_PROMPT_CACHING_1H = '1'
@@ -158,7 +158,13 @@ try {
     $cCfg | Add-Member -NotePropertyName "promptCacheTtl" -NotePropertyValue "1h" -Force
     $cCfg | Add-Member -NotePropertyName "subagentPromptCacheTtl" -NotePropertyValue "1h" -Force
     $cCfg | Add-Member -NotePropertyName "outputStyle" -NotePropertyValue "Simple English" -Force
-    $cCfg | Add-Member -NotePropertyName "advisorModel" -NotePropertyValue "fable" -Force
+    # Retire the old Fable advisor default (it re-reads the whole chat uncached on every call)
+    if ($cCfg.advisorModel -eq "fable") { $cCfg.PSObject.Properties.Remove("advisorModel") }
+    # Unnamed helpers/workflow agents default to Sonnet; agent frontmatter still wins
+    if (-not $cCfg.env) { $cCfg | Add-Member -NotePropertyName "env" -NotePropertyValue ([pscustomobject]@{}) -Force }
+    if (-not $cCfg.env.PSObject.Properties["CLAUDE_CODE_SUBAGENT_MODEL"]) {
+        $cCfg.env | Add-Member -NotePropertyName "CLAUDE_CODE_SUBAGENT_MODEL" -NotePropertyValue "sonnet" -Force
+    }
     $cCfg | Add-Member -NotePropertyName "inputNeededNotifEnabled" -NotePropertyValue $true -Force
     $cCfg | Add-Member -NotePropertyName "agentPushNotifEnabled" -NotePropertyValue $true -Force
     if (-not $cCfg.extraKnownMarketplaces) {

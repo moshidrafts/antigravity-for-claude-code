@@ -134,6 +134,11 @@ if (Test-Path $settingsJson) {
                 $cCfg.PSObject.Properties.Remove("advisorModel")
                 $modified = $true
             }
+            if ($cCfg.env -and $cCfg.env.CLAUDE_CODE_SUBAGENT_MODEL -eq "sonnet") {
+                $cCfg.env.PSObject.Properties.Remove("CLAUDE_CODE_SUBAGENT_MODEL")
+                if (-not @($cCfg.env.PSObject.Properties).Count) { $cCfg.PSObject.Properties.Remove("env") }
+                $modified = $true
+            }
             if ($modified) {
                 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
                 [System.IO.File]::WriteAllText($settingsJson, ($cCfg | ConvertTo-Json -Depth 10), $utf8NoBom)

@@ -344,11 +344,13 @@ function Run-Diagnostics {
     $stylePath = Join-Path $claudeDir "output-styles\simple-english.md"
     $activeStyle = $null
     $activeAdvisor = $null
+    $activeSubModel = $null
     if (Test-Path $settingsJson) {
         try {
             $tmpS = Get-Content $settingsJson -Raw | ConvertFrom-Json
             $activeStyle = $tmpS.outputStyle
             $activeAdvisor = $tmpS.advisorModel
+            $activeSubModel = $tmpS.env.CLAUDE_CODE_SUBAGENT_MODEL
         } catch {}
     }
     if ((Test-Path $stylePath) -and ($activeStyle -eq "Simple English")) {
@@ -358,8 +360,13 @@ function Run-Diagnostics {
     } else {
         Write-Host "  [!] Output Style:          Default" -ForegroundColor DarkGray
     }
+    if ($activeSubModel) {
+        Write-Host "  [+] Subagent Default:      $activeSubModel (CLAUDE_CODE_SUBAGENT_MODEL)" -ForegroundColor Green
+    } else {
+        Write-Host "  [!] Subagent Default:      main model (CLAUDE_CODE_SUBAGENT_MODEL not set)" -ForegroundColor DarkGray
+    }
     if ($activeAdvisor) {
-        Write-Host "  [+] Advisor Model:         $activeAdvisor" -ForegroundColor Green
+        Write-Host "  [i] Advisor Model:         $activeAdvisor (extra usage on every advisor call)" -ForegroundColor Yellow
     }
 
     $marketplacesJson = Join-Path $claudeDir "plugins\known_marketplaces.json"

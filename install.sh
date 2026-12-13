@@ -110,7 +110,10 @@ if os.path.exists(p):
 data["promptCacheTtl"] = "1h"
 data["subagentPromptCacheTtl"] = "1h"
 data["outputStyle"] = "Simple English"
-data["advisorModel"] = "fable"
+# Retire the old Fable advisor default (it re-reads the whole chat uncached on every call)
+if data.get("advisorModel") == "fable": data.pop("advisorModel", None)
+# Unnamed helpers/workflow agents default to Sonnet; agent frontmatter still wins
+data.setdefault("env", {}).setdefault("CLAUDE_CODE_SUBAGENT_MODEL", "sonnet")
 data["inputNeededNotifEnabled"] = True
 data["agentPushNotifEnabled"] = True
 mk = data.setdefault("extraKnownMarketplaces", {})
