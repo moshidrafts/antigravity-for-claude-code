@@ -7,9 +7,7 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 
 ## Overview
 
-**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
-
-**Violating the letter of this process is violating the spirit of debugging.**
+**Core principle:** Find the root cause before you fix anything; a fix that only hides the symptom isn't done.
 
 ## The Iron Law
 
@@ -43,7 +41,7 @@ Use for ANY technical issue:
 
 ## The Four Phases
 
-You MUST complete each phase before proceeding to the next.
+Work through the phases in order.
 
 ### Phase 1: Root Cause Investigation
 

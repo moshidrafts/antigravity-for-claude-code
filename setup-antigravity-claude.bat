@@ -69,8 +69,15 @@ if (Test-Path $localSkills) {
     Get-ChildItem -Path $localSkills -Directory | ForEach-Object {
         $target = Join-Path $skillsDir $_.Name
         $catTarget = Join-Path $catalogDir $_.Name
-        Copy-Item -Path $_.FullName -Destination $target -Recurse -Force
-        Copy-Item -Path $_.FullName -Destination $catTarget -Recurse -Force
+        # Replace each skill folder cleanly: copying onto an existing folder would nest it (skill\skill\SKILL.md)
+        foreach ($dest in @($target, $catTarget)) {
+            if (Test-Path -LiteralPath $dest) {
+                if ((Get-Item -LiteralPath $dest -Force).LinkType) { continue }
+                Remove-Item -LiteralPath $dest -Recurse -Force
+            }
+        }
+        if (-not (Get-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue)) { Copy-Item -Path $_.FullName -Destination $skillsDir -Recurse -Force }
+        if (-not (Get-Item -LiteralPath $catTarget -Force -ErrorAction SilentlyContinue)) { Copy-Item -Path $_.FullName -Destination $catalogDir -Recurse -Force }
     }
 }
 if (Test-Path $localAgents) {
