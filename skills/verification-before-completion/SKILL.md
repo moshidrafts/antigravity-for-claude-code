@@ -86,4 +86,4 @@ BEFORE claiming any status or expressing satisfaction:
 
 ## When To Apply
 
-Apply this before you say or imply that work is done, fixed, or passing (in a reply, a commit, a PR, or a hand-off to another agent), however it's worded.
+Apply this before you say or imply that work is done, fixed, or passing (in a reply, a commit, a PR, or a hand-off to another agent), and before moving to the next task, however it's worded.
